@@ -38,3 +38,4 @@ import '@babylonjs/core/Rendering/outlineRenderer';
 import '@babylonjs/core/Particles/particleSystemComponent';
 import '@babylonjs/core/Layers/effectLayerSceneComponent';
 import '@babylonjs/core/Culling/ray';
+export { Plane } from '@babylonjs/core/Maths/math.plane';

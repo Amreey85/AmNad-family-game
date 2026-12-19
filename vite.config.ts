@@ -1,8 +1,10 @@
 import { defineConfig } from 'vite';
+import { assetManifest } from './build/assetManifest';
 
 export default defineConfig({
   // Relative base so the build works from any static host or sub-path.
   base: './',
+  plugins: [assetManifest()],
   build: {
     target: 'es2020',
     sourcemap: false,

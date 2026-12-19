@@ -18,9 +18,17 @@ export type Sfx =
   | 'splash'
   | 'bounce'
   | 'badge'
-  | 'locked';
+  | 'locked'
+  | 'pop'
+  | 'whoosh'
+  | 'boing'
+  | 'soft'
+  | 'chime'
+  | 'quack'
+  | 'hoot'
+  | 'munch';
 
-export type Song = 'menu' | 'town' | 'victory';
+export type Song = 'menu' | 'town' | 'victory' | 'world' | 'abc';
 
 interface SongDef {
   bpm: number;
@@ -43,6 +51,19 @@ const SONGS: Record<Song, SongDef> = {
     bpm: 96,
     melody: 'G4 - C5 E5 D5 - C5 - A4 - C5 - G4 - - . F4 - A4 C5 B4 - D5 - C5 - - - . . . . ',
     chords: ['C', 'F', 'G', 'C'],
+  },
+  world: {
+    bpm: 100,
+    melody:
+      'E5 - G5 C6 B5 - G5 - A5 - G5 E5 F5 - D5 - E5 - C5 E5 G5 - A5 G5 F5 E5 D5 - C5 - - . ' +
+      'G4 C5 E5 - D5 C5 A4 - G4 - C5 D5 E5 - - . F5 E5 D5 C5 D5 - G5 - E5 D5 C5 B4 C5 - - . ',
+    chords: ['C', 'Am', 'F', 'G', 'C', 'Am', 'Dm', 'G', 'C', 'F', 'Am', 'G', 'F', 'G', 'C', 'C'],
+  },
+  abc: {
+    bpm: 108,
+    melody:
+      'C5 C5 G5 G5 A5 A5 G5 - F5 F5 E5 E5 D5 D5 C5 - G5 G5 F5 F5 E5 E5 D5 - G5 G5 F5 F5 E5 E5 D5 - ',
+    chords: ['C', 'F', 'C', 'G', 'C', 'G', 'C', 'G'],
   },
   victory: {
     bpm: 132,
@@ -70,6 +91,9 @@ export class AudioManager {
   private ctx: AudioContext | null = null;
   private musicGain: GainNode | null = null;
   private sfxGain: GainNode | null = null;
+  private voiceGain: GainNode | null = null;
+  private duckGain: GainNode | null = null;
+  private voiceVolume = 1;
   private noise: AudioBuffer | null = null;
   private musicVolume = 0.6;
   private sfxVolume = 0.8;
@@ -92,8 +116,11 @@ export class AudioManager {
       master.connect(comp).connect(this.ctx.destination);
       this.musicGain = this.ctx.createGain();
       this.sfxGain = this.ctx.createGain();
-      this.musicGain.connect(master);
+      this.voiceGain = this.ctx.createGain();
+      this.duckGain = this.ctx.createGain();
+      this.musicGain.connect(this.duckGain).connect(master);
       this.sfxGain.connect(master);
+      this.voiceGain.connect(master);
       this.applyVolumes();
       const len = this.ctx.sampleRate * 0.5;
       this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
@@ -102,6 +129,27 @@ export class AudioManager {
       if (this.song) this.startScheduler();
     }
     if (this.ctx.state === 'suspended' && !this.suspendedByApp) void this.ctx.resume();
+  }
+
+  /** The shared audio context (null until the first user gesture). */
+  get context(): AudioContext | null {
+    return this.ctx;
+  }
+
+  /** Destination for narration clips (has its own volume). */
+  get voiceOutput(): GainNode | null {
+    return this.voiceGain;
+  }
+
+  setVoiceVolume(v: number): void {
+    this.voiceVolume = v;
+    this.applyVolumes();
+  }
+
+  /** Lower the music while a character speaks. */
+  duck(on: boolean): void {
+    if (!this.ctx || !this.duckGain) return;
+    this.duckGain.gain.setTargetAtTime(on ? 0.35 : 1, this.ctx.currentTime, on ? 0.05 : 0.4);
   }
 
   get unlocked(): boolean {
@@ -119,6 +167,7 @@ export class AudioManager {
     const now = this.ctx.currentTime;
     this.musicGain.gain.setTargetAtTime(this.musicVolume * this.musicVolume * 0.32, now, 0.05);
     this.sfxGain.gain.setTargetAtTime(this.sfxVolume * this.sfxVolume * 0.7, now, 0.02);
+    this.voiceGain?.gain.setTargetAtTime(this.voiceVolume * 1.1, now, 0.02);
   }
 
   /** Pause all audio, e.g. when the tab is hidden. */
@@ -288,6 +337,36 @@ export class AudioManager {
         break;
       case 'bounce':
         this.tone(160, t, 0.35, 'sine', 0.45, out, 620);
+        break;
+      case 'pop':
+        this.noiseBurst(t, 0.09, 3200, 0.35);
+        this.tone(900, t, 0.1, 'sine', 0.3, out, 300);
+        seq(['G6', 'C7'], 0.05, 0.12, 'sine', 0.18);
+        break;
+      case 'whoosh':
+        this.noiseBurst(t, 0.5, 1800, 0.22);
+        break;
+      case 'boing':
+        this.tone(220, t, 0.4, 'sine', 0.35, out, 520);
+        this.tone(440, t + 0.05, 0.25, 'triangle', 0.12, out, 900);
+        break;
+      case 'soft':
+        // Gentle "not quite" sound, never harsh.
+        seq(['E5', 'C5'], 0.12, 0.22, 'sine', 0.22);
+        break;
+      case 'chime':
+        seq(['C6', 'G6', 'E7'], 0.06, 0.5, 'sine', 0.2);
+        break;
+      case 'quack':
+        this.tone(420, t, 0.09, 'sawtooth', 0.08, out, 300);
+        this.tone(430, t + 0.13, 0.11, 'sawtooth', 0.08, out, 280);
+        break;
+      case 'hoot':
+        this.tone(392, t, 0.22, 'sine', 0.3, out, 370);
+        this.tone(392, t + 0.3, 0.32, 'sine', 0.3, out, 340);
+        break;
+      case 'munch':
+        for (let i = 0; i < 3; i++) this.noiseBurst(t + i * 0.12, 0.07, 1200, 0.3);
         break;
     }
   }

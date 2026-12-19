@@ -1,8 +1,8 @@
 {
-  "name": "sheriff-labrador-super-rescue",
+  "name": "little-explorers-world",
   "private": true,
   "version": "0.1.0",
-  "description": "Sheriff Labrador: Super Rescue Adventure - a 2.5D browser platformer for children aged 4-10 (private prototype, original characters).",
+  "description": "Little Explorers World - an offline-first 3D learning game for children aged 3-5 (original characters), including Rescue Heroes City (Sheriff Labrador-inspired platformer).",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,15 +12,19 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:gameplay": "node tests/gameplay/run-gameplay.mjs",
-    "check": "npm run typecheck && npm run test && npm run build"
+    "check": "npm run typecheck && npm run test && npm run build",
+    "test:explorers": "node tests/gameplay/run-explorers.mjs"
   },
   "dependencies": {
-    "@babylonjs/core": "8.56.2"
+    "@babylonjs/core": "8.56.2",
+    "@fontsource/baloo-2": "^5.3.1",
+    "@fontsource/titan-one": "^5.3.1"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
+    "jsdom": "25.0.1",
     "typescript": "5.9.3",
     "vite": "6.4.5",
-    "vitest": "3.2.7",
-    "jsdom": "25.0.1"
+    "vitest": "3.2.7"
   }
 }

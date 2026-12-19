@@ -1,0 +1,202 @@
+{
+  "when": "2026-12-19T20:29:10.110Z",
+  "passed": 39,
+  "failed": 0,
+  "results": [
+    {
+      "name": "Install screen caches the full game package for offline play",
+      "ok": true,
+      "detail": "124/124 files, version fd412c4b203f"
+    },
+    {
+      "name": "Progress is stored in IndexedDB",
+      "ok": true,
+      "detail": "indexeddb"
+    },
+    {
+      "name": "Asset integrity check: every cached file matches its SHA-256 hash",
+      "ok": true,
+      "detail": "124 files, missing 0, corrupt 0"
+    },
+    {
+      "name": "Choosing a buddy saves it and opens the world map",
+      "ok": true,
+      "detail": "poppy"
+    },
+    {
+      "name": "Welcome narration plays from a recorded clip",
+      "ok": true,
+      "detail": "{\"lastKeys\":[\"welcome\"],\"speaking\":true,\"clips\":2,\"fallbacks\":0}"
+    },
+    {
+      "name": "Coming-soon world gives a friendly voice reply and stays on the map",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Tapping the ABC landmark flies into ABC Adventure",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Professor Hoot introduces the world",
+      "ok": true,
+      "detail": "abc_intro,abc_menu"
+    },
+    {
+      "name": "Letter Garden opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Tapping letter blocks collects letter stickers",
+      "ok": true,
+      "detail": "AMZ"
+    },
+    {
+      "name": "Letter card shows the letter and picture",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Phonics clip plays for the tapped letter",
+      "ok": true,
+      "detail": "phonic_Z"
+    },
+    {
+      "name": "First-letter badge is awarded",
+      "ok": true,
+      "detail": "first-letter"
+    },
+    {
+      "name": "Balloon Hunt opens with a spoken question",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Balloon Hunt: a full round can be completed (with one gentle mistake)",
+      "ok": true,
+      "detail": "stars 3, rounds 1"
+    },
+    {
+      "name": "Mistakes are met with \"let's try together\", never a penalty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Correct answers build letter mastery",
+      "ok": true,
+      "detail": "{\"K\":1,\"D\":1,\"V\":1,\"J\":1,\"F\":1}"
+    },
+    {
+      "name": "Bun-Bun's Picnic opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Bun-Bun's Picnic: drag-and-drop round completes",
+      "ok": true,
+      "detail": "rounds 1"
+    },
+    {
+      "name": "Picnic-helper badge is awarded",
+      "ok": true,
+      "detail": "first-letter,balloon-popper,picnic-helper"
+    },
+    {
+      "name": "Parental gate rejects a wrong answer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Parental gate opens the parent area with the right answer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Parent area shows learning progress",
+      "ok": true,
+      "detail": "3 / 26"
+    },
+    {
+      "name": "Language can be switched to Bahasa Malaysia",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Break reminder can be set",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Worlds can be hidden from the map",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Parent area integrity check reports all files OK",
+      "ok": true,
+      "detail": "All 124 files are present and correct."
+    },
+    {
+      "name": "Break reminder appears and pauses play",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A grown-up can resume after the break through the gate",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "OFFLINE restart: the game boots from the cache",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "OFFLINE restart: progress survives closing and reopening",
+      "ok": true,
+      "detail": "letters AMZ, stars 5"
+    },
+    {
+      "name": "OFFLINE indicator shows \"Playing offline\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "OFFLINE: ABC Adventure opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "OFFLINE: Letter Garden opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "OFFLINE: new letters can still be collected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "OFFLINE: narration plays from cached recordings (no fallback voice)",
+      "ok": true,
+      "detail": "clips 4, fallbacks 0"
+    },
+    {
+      "name": "OFFLINE: Rescue Heroes City launches from the map",
+      "ok": true,
+      "detail": "http://localhost:4175/?test=1&quality=low&world=rescue"
+    },
+    {
+      "name": "Rescue Heroes City has a way back to the world map",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "No uncaught page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

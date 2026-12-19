@@ -23,8 +23,9 @@ if (!base) {
   base = 'http://localhost:4174';
   await new Promise((r) => setTimeout(r, 2500));
 }
-const URL = `${base}/?test=1`;
-const URL_FAST = `${base}/?test=1&quality=low`;
+// Rescue Heroes City (the original platformer) now lives behind ?world=rescue.
+const URL = `${base}/?world=rescue&test=1`;
+const URL_FAST = `${base}/?world=rescue&test=1&quality=low`;
 
 const results = [];
 const errors = [];

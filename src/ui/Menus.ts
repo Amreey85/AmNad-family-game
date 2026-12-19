@@ -109,7 +109,7 @@ export class Menus {
         this.btn(t('menu.rewards'), '', () => this.act.openRewards(), 'trophy', 'rewards'),
       );
       return h('div', { class: 'screen', 'data-screen': 'title' },
-        h('div', { class: 'top-bar' }, h('div', { class: 'total-pill' }, icon('star'), String(this.save.totalStars)), h('div', { class: 'menu-row' }, lang, settings)),
+        h('div', { class: 'top-bar' }, h('div', { class: 'menu-row' }, h('a', { class: 'icon-btn', href: './', 'aria-label': 'World map', 'data-testid': 'world-map' }, icon('home')), h('div', { class: 'total-pill' }, icon('star'), String(this.save.totalStars))), h('div', { class: 'menu-row' }, lang, settings)),
         h('div', { class: 'logo' },
           h('div', { class: 'badge-star', html: icon('star').innerHTML }),
           h('h1', { 'aria-label': t('game.title') }, ...t('game.title').split(' ').map((word, wi) =>
