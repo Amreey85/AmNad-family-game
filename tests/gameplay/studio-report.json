@@ -1,0 +1,172 @@
+{
+  "when": "2026-12-20T18:42:15.847Z",
+  "passed": 33,
+  "failed": 0,
+  "results": [
+    {
+      "name": "Ocean Discovery opens from its world card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Animated world title card plays on entry",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Ocean Discovery offers three mini-games",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sea Friends opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sea: a full round completes and is saved",
+      "ok": true,
+      "detail": " rounds 2"
+    },
+    {
+      "name": "Colour Fish opens with a spoken colour",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Colour Fish: a wrong fish is forgiven and the round still completes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fish: a full round completes and is saved",
+      "ok": true,
+      "detail": " rounds 1"
+    },
+    {
+      "name": "Clean the Beach opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "clean: a full round completes and is saved",
+      "ok": true,
+      "detail": "cleaned 6 rounds 1"
+    },
+    {
+      "name": "Creative Art Studio opens from its world card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Colouring opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Colouring fills separate parts of the picture",
+      "ok": true,
+      "detail": "filled 6"
+    },
+    {
+      "name": "colour: a full round completes and is saved",
+      "ok": true,
+      "detail": " rounds 1"
+    },
+    {
+      "name": "Colour Mixing opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Colour Mixing makes orange, green and purple",
+      "ok": true,
+      "detail": "orange,green,purple"
+    },
+    {
+      "name": "mix: a full round completes and is saved",
+      "ok": true,
+      "detail": " rounds 1"
+    },
+    {
+      "name": "Shape Builder opens with a shape to find",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "build: a full round completes and is saved",
+      "ok": true,
+      "detail": " rounds 1"
+    },
+    {
+      "name": "Music and Dance World opens from its world card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Copy the Beat opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "drums: a full round completes and is saved",
+      "ok": true,
+      "detail": " rounds 1"
+    },
+    {
+      "name": "Xylophone Song opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "xylo: a full round completes and is saved",
+      "ok": true,
+      "detail": " rounds 1"
+    },
+    {
+      "name": "Dance Party opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "dance: a full round completes and is saved",
+      "ok": true,
+      "detail": " rounds 1"
+    },
+    {
+      "name": "Studio badges are awarded",
+      "ok": true,
+      "detail": "sea-friend,ocean-helper,little-artist,music-star"
+    },
+    {
+      "name": "OFFLINE restart: Ocean Discovery opens from cache",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "OFFLINE restart: studio progress survives",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "OFFLINE (BM): Colour Fish opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "OFFLINE (BM): narration plays from cached Malay recordings",
+      "ok": true,
+      "detail": "clips 7, fallbacks 0"
+    },
+    {
+      "name": "OFFLINE: Music and Dance World opens from cache",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "No uncaught page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

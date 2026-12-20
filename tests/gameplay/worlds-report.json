@@ -1,0 +1,282 @@
+{
+  "when": "2026-12-20T19:00:11.972Z",
+  "passed": 55,
+  "failed": 0,
+  "results": [
+    {
+      "name": "Number Kingdom opens from the world map",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Animated world title card plays on entry",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Number Kingdom offers three mini-games",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Tapping a number stone says the number with a big animated numeral",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Feed Momo opens with a spoken count",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Feed Momo: a full counting round completes",
+      "ok": true,
+      "detail": "rounds 1"
+    },
+    {
+      "name": "Each counted cupcake pops a big number",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Shape Sort opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Shape Sort: tap and drag both sort shapes; a round completes",
+      "ok": true,
+      "detail": "rounds 1"
+    },
+    {
+      "name": "A wrong hole gets a gentle \"try again\", never a penalty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Number Bubbles opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Number Bubbles: popping the spoken number completes a round",
+      "ok": true,
+      "detail": "rounds 1"
+    },
+    {
+      "name": "Counting-star badge is awarded",
+      "ok": true,
+      "detail": "shape-sorter,counting-star"
+    },
+    {
+      "name": "Animal Safari opens from the world map with its title card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Animal Friends opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Tapping animals introduces them and adds them to the sticker book",
+      "ok": true,
+      "detail": "lion,elephant,parrot"
+    },
+    {
+      "name": "Animal names play from recorded clips",
+      "ok": true,
+      "detail": "animal_parrot,animal_new"
+    },
+    {
+      "name": "Who Says That? opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Who Says That?: a full round completes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Peek-a-boo opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Peek-a-boo: finding hidden animals completes a round",
+      "ok": true,
+      "detail": "rounds 1"
+    },
+    {
+      "name": "Safari-explorer badge is awarded",
+      "ok": true,
+      "detail": "shape-sorter,counting-star,safari-explorer"
+    },
+    {
+      "name": "ABC Adventure shows five game cards including Letter Lane and Tracing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Letter Lane opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Letter Lane: steering into the spoken letters completes a run",
+      "ok": true,
+      "detail": "caught 5, rounds 1"
+    },
+    {
+      "name": "Lane-runner badge is awarded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "\"More games\" from Letter Lane returns to the ABC menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Letter Tracing opens over ABC Adventure",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Tapping away from the letter changes nothing (no penalty)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Letter Tracing: three letters, capital and small, complete a round",
+      "ok": true,
+      "detail": "traced ABC, strokes 12, letters ABC"
+    },
+    {
+      "name": "Little-writer badge is awarded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Traced letters count as found in the sticker book",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Tracing narration plays from recordings",
+      "ok": true,
+      "detail": "trace_intro,trace_big,letter_A,trace_small,phonic_A,word_A,letter_B,phonic_B,word_B,letter_C,phonic_C,word_C,trace_done"
+    },
+    {
+      "name": "Little Town opens from the world map with its title card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Little Town offers four role-play games",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Pet Doctor opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Pet Doctor: a wrong tool gets a gentle \"try again\" and the patient waits",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Pet Doctor: three patients are made better",
+      "ok": true,
+      "detail": "rounds 1"
+    },
+    {
+      "name": "Brush Teeth opens with sugar bugs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Brush Teeth: scrubbing with the toothbrush pops a bug",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Brush Teeth: all bugs gone, rinse, round complete",
+      "ok": true,
+      "detail": "rounds 1"
+    },
+    {
+      "name": "Bake a Cake opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Bake a Cake: flour, eggs, milk, stir, bake, count strawberries",
+      "ok": true,
+      "detail": "rounds 1"
+    },
+    {
+      "name": "Bedtime opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Bedtime: bath, pyjamas, teeth, story, lights off",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Bedtime: lights dim and stars come out",
+      "ok": true,
+      "detail": "night 1"
+    },
+    {
+      "name": "Town badges are awarded (little doctor, little baker, town helper)",
+      "ok": true,
+      "detail": "shape-sorter,counting-star,safari-explorer,lane-runner,first-letter,little-writer,little-doctor,little-baker,town-helper"
+    },
+    {
+      "name": "Daylight returns after leaving Bedtime",
+      "ok": true,
+      "detail": "night 0.08"
+    },
+    {
+      "name": "Sticker book shows the animals met",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "OFFLINE restart: Number Kingdom opens from cache",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "OFFLINE restart: new-game progress survives",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "OFFLINE (BM): Feed Momo opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "OFFLINE (BM): narration plays from cached Malay recordings",
+      "ok": true,
+      "detail": "clips 6, fallbacks 0"
+    },
+    {
+      "name": "OFFLINE: Animal Safari opens from cache",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "No uncaught page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
