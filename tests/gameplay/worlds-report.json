@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-20T09:47:02.439Z",
+  "when": "2026-12-20T19:00:11.972Z",
   "passed": 55,
   "failed": 0,
   "results": [
@@ -241,7 +241,7 @@
     {
       "name": "Daylight returns after leaving Bedtime",
       "ok": true,
-      "detail": "night 0"
+      "detail": "night 0.08"
     },
     {
       "name": "Sticker book shows the animals met",
@@ -266,7 +266,7 @@
     {
       "name": "OFFLINE (BM): narration plays from cached Malay recordings",
       "ok": true,
-      "detail": "clips 4, fallbacks 0"
+      "detail": "clips 6, fallbacks 0"
     },
     {
       "name": "OFFLINE: Animal Safari opens from cache",
