@@ -66,6 +66,33 @@ async function goHome() {
   await tap('home');
 }
 
+
+/** Card buttons bounce while they animate; fall back to a real pointer tap at the button's centre. */
+async function cardClick(sel) {
+  try {
+    await page.click(sel, { force: true, timeout: 3000 });
+  } catch (e) {
+    // The Go button pulses forever, so Playwright never sees it "stable": tap its centre like a finger.
+    const bb = await (await page.$(sel))?.boundingBox();
+    if (!bb) throw e;
+    await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2);
+  }
+}
+
+/** A landmark tap opens the world's intro card; Go flies in, a wrong card is closed. */
+async function openFromCard(id, left = async () => (await st()).screen !== 'hub') {
+  if (!(await waitFor(async () => !!(await page.$('.world-card-scrim:not(.out) [data-testid=world-card]')), 3000))) return false;
+  await sleep(400);
+  const w = await page.getAttribute('.world-card-scrim:not(.out) [data-testid=world-card]', 'data-world');
+  if (w !== id) {
+    await cardClick('.world-card-scrim:not(.out) [data-testid=world-card-close]');
+    await waitFor(async () => !(await page.$('.world-card-scrim:not(.out) [data-testid=world-card]')), 3000);
+    return false;
+  }
+  await cardClick('.world-card-scrim:not(.out) [data-testid=world-go]');
+  return waitFor(left, 6000);
+}
+
 async function enterWorld(id) {
   await waitFor(async () => (await st()).screen === 'hub', 30000);
   await sleep(2500);
@@ -73,7 +100,7 @@ async function enterWorld(id) {
   for (let i = 0; i < 8; i++) {
     const pt = await page.evaluate((w) => window.__LEW__.hubPoint(w), id);
     await page.mouse.click(pt.x, pt.y);
-    if (await waitFor(async () => (await st()).screen !== 'hub', 2500)) break;
+    if (await openFromCard(id)) break;
   }
   const ok = await waitFor(async () => {
     if (await page.$('[data-testid=world-title]')) sawTitle = true;

@@ -65,13 +65,40 @@ async function bootAndPlay() {
   await tapTestId('play');
 }
 
+
+/** Card buttons bounce while they animate; fall back to a real pointer tap at the button's centre. */
+async function cardClick(sel) {
+  try {
+    await page.click(sel, { force: true, timeout: 3000 });
+  } catch (e) {
+    // The Go button pulses forever, so Playwright never sees it "stable": tap its centre like a finger.
+    const bb = await (await page.$(sel))?.boundingBox();
+    if (!bb) throw e;
+    await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2);
+  }
+}
+
+/** A landmark tap opens the world's intro card; Go flies in, a wrong card is closed. */
+async function openFromCard(id, left = async () => (await st()).screen !== 'hub') {
+  if (!(await waitFor(async () => !!(await page.$('.world-card-scrim:not(.out) [data-testid=world-card]')), 3000))) return false;
+  await sleep(400);
+  const w = await page.getAttribute('.world-card-scrim:not(.out) [data-testid=world-card]', 'data-world');
+  if (w !== id) {
+    await cardClick('.world-card-scrim:not(.out) [data-testid=world-card-close]');
+    await waitFor(async () => !(await page.$('.world-card-scrim:not(.out) [data-testid=world-card]')), 3000);
+    return false;
+  }
+  await cardClick('.world-card-scrim:not(.out) [data-testid=world-go]');
+  return waitFor(left, 6000);
+}
+
 async function enterAbc() {
   await waitFor(async () => (await st()).screen === 'hub', 20000);
   await sleep(2500);
   for (let i = 0; i < 8; i++) {
     const pt = await page.evaluate(() => window.__LEW__.hubPoint('abc'));
     await page.mouse.click(pt.x, pt.y);
-    if (await waitFor(async () => (await st()).screen !== 'hub', 2500)) break;
+    if (await openFromCard('abc')) break;
   }
   return waitFor(async () => {
     const s = await st();
@@ -146,10 +173,22 @@ try {
   check('Welcome narration plays from a recorded clip', await waitFor(async () => (await st()).voice.lastKeys.includes('welcome')), JSON.stringify((await st()).voice));
   await sleep(3000);
   await shot('02-map');
-  // Coming-soon world responds kindly and does not navigate.
-  const numbersPt = await page.evaluate(() => window.__LEW__.hubPoint('ocean'));
-  await page.mouse.click(numbersPt.x, numbersPt.y);
-  check('Coming-soon world gives a friendly voice reply and stays on the map', await waitFor(async () => (await st()).voice.lastKeys.includes('coming_soon'), 6000) && (await st()).screen === 'hub');
+  // Tapping a landmark opens a spoken intro card for that world; closing it stays on the map.
+  let cardOk = false;
+  for (let i = 0; i < 6 && !cardOk; i++) {
+    const oceanPt = await page.evaluate(() => window.__LEW__.hubPoint('ocean'));
+    await page.mouse.click(oceanPt.x, oceanPt.y);
+    if (await waitFor(async () => !!(await page.$('.world-card-scrim:not(.out) [data-testid=world-card]')), 3000)) {
+      cardOk = (await page.getAttribute('.world-card-scrim:not(.out) [data-testid=world-card]', 'data-world')) === 'ocean';
+      if (!cardOk) await cardClick('.world-card-scrim:not(.out) [data-testid=world-card-close]'), await sleep(600);
+    }
+  }
+  check('Tapping a world opens its intro card', cardOk);
+  check('The intro card describes the world out loud', await waitFor(async () => (await st()).voice.lastKeys.includes('desc_ocean'), 6000), (await st()).voice.lastKeys.join(','));
+  check('The card has a big Go button', !!(await page.$('.world-card-scrim:not(.out) [data-testid=world-go]')));
+  await shot('02b-world-card');
+  await cardClick('.world-card-scrim:not(.out) [data-testid=world-card-close]');
+  check('Closing the card stays on the map', await waitFor(async () => !(await page.$('.world-card-scrim:not(.out) [data-testid=world-card]')), 4000) && (await st()).screen === 'hub');
 
   // ---------- 3. ABC Adventure
   check('Tapping the ABC landmark flies into ABC Adventure', await enterAbc());
@@ -274,7 +313,7 @@ try {
   for (let i = 0; i < 8; i++) {
     const pt = await page.evaluate(() => window.__LEW__.hubPoint('rescue'));
     await page.mouse.click(pt.x, pt.y);
-    if (await waitFor(async () => page.url().includes('world=rescue'), 6000)) break;
+    if (await openFromCard('rescue', async () => page.url().includes('world=rescue'))) break;
   }
   const rescueOk = await waitFor(async () => !!(await page.$('[data-screen=title]')), 60000);
   check('OFFLINE: Rescue Heroes City launches from the map', rescueOk, page.url());

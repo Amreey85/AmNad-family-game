@@ -30,6 +30,12 @@ for (const [name, dev] of Object.entries(list)) {
   for (let i = 0; i < 8; i++) {
     const pt = await page.evaluate(() => window.__LEW__.hubPoint('abc'));
     await page.mouse.click(pt.x, pt.y); await page.waitForTimeout(2500);
+    const card = await page.$('.world-card-scrim:not(.out) [data-testid=world-card]');
+    if (card) {
+      if (i === 0) await page.screenshot({ path: `${process.env.OUT || '/tmp'}/dev-${name}-2card.png` });
+      if ((await card.getAttribute('data-world')) === 'abc') { await page.click('.world-card-scrim:not(.out) [data-testid=world-go]', { force: true }); await page.waitForTimeout(3000); }
+      else { await page.click('.world-card-scrim:not(.out) [data-testid=world-card-close]', { force: true }); await page.waitForTimeout(800); }
+    }
     if ((await page.evaluate(() => window.__LEW__.state().screen)) !== 'hub') break;
   }
   await page.waitForFunction(() => { const s = window.__LEW__.state(); return s.screen === 'abc' && !s.abcMoving; }, null, { timeout: 90000 });

@@ -4,8 +4,8 @@
 import type { HeroId, Language, QualityMode } from '../../core/types';
 import { ALPHABET } from '../abc/letters';
 
-export type GameId = 'garden' | 'hunt' | 'picnic' | 'lane' | 'trace' | 'count' | 'shapes' | 'pop' | 'hello' | 'sounds' | 'hide' | 'vet' | 'teeth' | 'bake' | 'bed';
-export const GAME_IDS: GameId[] = ['garden', 'hunt', 'picnic', 'lane', 'trace', 'count', 'shapes', 'pop', 'hello', 'sounds', 'hide', 'vet', 'teeth', 'bake', 'bed'];
+export type GameId = 'garden' | 'hunt' | 'picnic' | 'lane' | 'trace' | 'count' | 'shapes' | 'pop' | 'hello' | 'sounds' | 'hide' | 'vet' | 'teeth' | 'bake' | 'bed' | 'sea' | 'fish' | 'clean' | 'colour' | 'mix' | 'build' | 'drums' | 'xylo' | 'dance';
+export const GAME_IDS: GameId[] = ['garden', 'hunt', 'picnic', 'lane', 'trace', 'count', 'shapes', 'pop', 'hello', 'sounds', 'hide', 'vet', 'teeth', 'bake', 'bed', 'sea', 'fish', 'clean', 'colour', 'mix', 'build', 'drums', 'xylo', 'dance'];
 /** Animals a child can meet in Animal Safari (each is a collectible friend). */
 export const SAFARI_ANIMALS = ['lion', 'elephant', 'giraffe', 'zebra', 'monkey', 'hippo', 'parrot', 'frog'];
 
@@ -130,6 +130,10 @@ export const BADGES: BadgeDef[] = [
   { id: 'little-doctor', test: (p) => p.games.vet.rounds >= 1 },
   { id: 'little-baker', test: (p) => p.games.bake.rounds >= 1 },
   { id: 'town-helper', test: (p) => (['vet', 'teeth', 'bake', 'bed'] as const).every((g) => p.games[g].rounds >= 1) },
+  { id: 'sea-friend', test: (p) => p.games.sea.rounds >= 1 },
+  { id: 'ocean-helper', test: (p) => p.games.clean.rounds >= 1 },
+  { id: 'little-artist', test: (p) => p.games.colour.rounds + p.games.mix.rounds + p.games.build.rounds >= 2 },
+  { id: 'music-star', test: (p) => p.games.drums.rounds + p.games.xylo.rounds + p.games.dance.rounds >= 2 },
 ];
 
 /** Returns ids of badges newly earned (and records them). */

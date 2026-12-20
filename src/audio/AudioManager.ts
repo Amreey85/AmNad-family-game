@@ -28,7 +28,7 @@ export type Sfx =
   | 'hoot'
   | 'munch';
 
-export type Song = 'menu' | 'town' | 'victory' | 'world' | 'abc' | 'numbers' | 'safari' | 'lane';
+export type Song = 'menu' | 'town' | 'victory' | 'world' | 'abc' | 'numbers' | 'safari' | 'lane' | 'ocean' | 'art' | 'music';
 
 interface SongDef {
   bpm: number;
@@ -88,6 +88,32 @@ const SONGS: Record<Song, SongDef> = {
     melody:
       'E5 G5 C6 G5 E5 G5 C6 - D5 F5 A5 F5 D5 F5 A5 - E5 G5 C6 G5 A5 G5 E5 - D5 E5 F5 D5 C5 - - . ',
     chords: ['C', 'Dm', 'C', 'G', 'C', 'Dm', 'F', 'C'],
+  },
+  // Ocean Discovery: a rolling, wave-like lullaby that rises and falls.
+  ocean: {
+    bpm: 92,
+    swing: 0.22,
+    melody:
+      'E5 - G5 - C6 - B5 A5 G5 - E5 - D5 - - . C5 - E5 - G5 - A5 G5 E5 - C5 - D5 - - . ' +
+      'A4 - C5 - E5 - G5 E5 D5 - C5 - A4 - - . G4 - C5 - D5 - E5 D5 C5 - - - . . . . ',
+    chords: ['C', 'Am', 'F', 'G', 'C', 'Am', 'Dm', 'G', 'Am', 'F', 'Dm', 'G', 'C', 'F', 'G', 'C'],
+  },
+  // Creative Art Studio: a curious, tiptoeing tune with little splashes.
+  art: {
+    bpm: 104,
+    melody:
+      'C5 . E5 . G5 A5 G5 . F5 . A5 . C6 - - . B5 . G5 . E5 F5 G5 . A5 G5 F5 E5 D5 - - . ' +
+      'E5 . G5 . C6 . A5 . G5 E5 C5 - D5 - - . F5 E5 D5 C5 E5 D5 C5 B4 C5 - - - . . . . ',
+    chords: ['C', 'F', 'Dm', 'G', 'C', 'Am', 'F', 'G', 'C', 'F', 'C', 'G', 'F', 'G', 'C', 'C'],
+  },
+  // Music and Dance World: a bouncy party groove.
+  music: {
+    bpm: 118,
+    swing: 0.12,
+    melody:
+      'C5 C5 . E5 G5 . E5 . A5 G5 . E5 D5 - C5 . D5 D5 . F5 A5 . F5 . G5 F5 . D5 E5 - - . ' +
+      'G5 . G5 . A5 G5 E5 C5 F5 . F5 . G5 F5 D5 . E5 G5 C6 . B5 A5 G5 . F5 E5 D5 . C5 - - . ',
+    chords: ['C', 'Am', 'Dm', 'G', 'C', 'Am', 'F', 'G', 'C', 'F', 'Dm', 'G', 'C', 'F', 'G', 'C'],
   },
   victory: {
     bpm: 132,
@@ -315,6 +341,35 @@ export class AudioManager {
     g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
     src.connect(bp).connect(g).connect(this.sfxGain);
     src.start(at, 0, dur);
+  }
+
+  /** Toy drum kit for Music and Dance World: 0 big boom, 1 snappy snare, 2 bright tom. */
+  drum(i: number): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    const t = ctx.currentTime;
+    const out = this.sfxGain;
+    if (i === 0) {
+      this.tone(150, t, 0.42, 'sine', 0.7, out, 48);
+      this.noiseBurst(t, 0.05, 900, 0.12);
+    } else if (i === 1) {
+      this.tone(220, t, 0.14, 'triangle', 0.32, out, 140);
+      this.noiseBurst(t, 0.18, 3200, 0.32);
+    } else {
+      this.tone(330, t, 0.28, 'sine', 0.5, out, 180);
+      this.tone(660, t, 0.06, 'triangle', 0.12, out);
+    }
+  }
+
+  /** A soft mallet note (rainbow xylophone), e.g. "C5". */
+  xylo(note: string): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    const t = ctx.currentTime;
+    const f = noteToFreq(note);
+    this.tone(f, t, 0.9, 'sine', 0.42, this.sfxGain);
+    this.tone(f * 4, t, 0.12, 'sine', 0.08, this.sfxGain);
+    this.tone(f * 2, t, 0.35, 'triangle', 0.08, this.sfxGain);
   }
 
   play(sfx: Sfx): void {

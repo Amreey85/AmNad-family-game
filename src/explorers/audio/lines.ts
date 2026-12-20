@@ -5,6 +5,7 @@
  * ("A untuk apple. Epal!"), so children learn the alphabet bilingually.
  */
 import { LETTERS } from '../abc/letters';
+import { STUDIO_LINES } from './studioLines';
 import { TOWN_LINES } from './townLines';
 import { WORLD_LINES } from './worldLines';
 
@@ -95,6 +96,8 @@ Object.assign(EN, WORLD_LINES.en);
 Object.assign(MS, WORLD_LINES.ms);
 Object.assign(EN, TOWN_LINES.en);
 Object.assign(MS, TOWN_LINES.ms);
+Object.assign(EN, STUDIO_LINES.en);
+Object.assign(MS, STUDIO_LINES.ms);
 
 export const LINES = { en: EN, ms: MS };
 export const PRAISE_KEYS = ['praise_1', 'praise_2', 'praise_3', 'praise_4', 'praise_5', 'praise_6'];

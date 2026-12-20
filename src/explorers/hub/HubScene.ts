@@ -45,6 +45,11 @@ export class HubScene {
   private flying: { t: number; from: Vector3; to: Vector3; fromT: Vector3; toT: Vector3; done: () => void } | null = null;
   private pointer: CanvasPointer;
   private intro = 1;
+  /** Seconds since the map appeared (drives the landmark pop-in). */
+  private popT = 0;
+  private popped = new Set<string>();
+  private focusYaw: number | null = null;
+  private readonly calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   /** Called when a child taps a world or the buddy. */
   onPick: ((id: WorldId | 'buddy') => void) | null = null;
   enabled = true;
@@ -153,7 +158,24 @@ export class HubScene {
   reset(): void {
     this.flying = null;
     this.intro = 1;
+    this.popT = 0;
+    this.popped.clear();
+    this.focusYaw = null;
     this.placeCamera(1);
+  }
+
+  /** Turn the island so a world faces the camera (while its intro card is open). */
+  focus(id: WorldId | null): void {
+    const s = id ? this.spots.find((sp) => sp.id === id) : null;
+    if (!s) {
+      this.focusYaw = null;
+      return;
+    }
+    let target = s.angle + Math.PI / 2;
+    while (target - this.yaw > Math.PI) target -= Math.PI * 2;
+    while (target - this.yaw < -Math.PI) target += Math.PI * 2;
+    this.focusYaw = target;
+    s.wiggle = 1;
   }
 
   private placeCamera(introK: number): void {
@@ -169,6 +191,7 @@ export class HubScene {
     this.time += dt;
     this.idle += dt;
     this.intro = damp(this.intro, 0, 1.6, dt);
+    this.popT += dt;
     if (this.flying) {
       const f = this.flying;
       f.t = Math.min(1, f.t + dt / 1.3);
@@ -183,22 +206,33 @@ export class HubScene {
       }
     } else {
       // Gentle auto-spin when nobody is touching; inertia after a swipe.
-      if (this.idle > 4) this.yawVel = damp(this.yawVel, 0.0018, 1, dt);
+      if (this.focusYaw !== null) {
+        this.yawVel = 0;
+        this.idle = 0;
+        this.yaw = damp(this.yaw, this.focusYaw, 3, dt);
+      } else if (this.idle > 4) this.yawVel = damp(this.yawVel, 0.0018, 1, dt);
       else this.yawVel = damp(this.yawVel, 0, 3, dt);
       this.yaw += this.yawVel;
       this.placeCamera(easeInOut(this.intro));
     }
-    for (const s of this.spots) {
+    this.spots.forEach((s, i) => {
       s.wiggle = Math.max(0, s.wiggle - dt * 1.4);
       const w = Math.sin(this.time * 18) * s.wiggle * 0.12;
-      s.lm.root.scaling.setAll(1 + s.wiggle * 0.12 + Math.sin(this.time * 1.4 + s.angle) * 0.015);
+      // Landmarks pop up one after another when the map opens (springy overshoot).
+      const pk = this.calm ? 1 : Math.min(1, Math.max(0, (this.popT - 0.35 - i * 0.16) / 0.65));
+      const pop = pk >= 1 ? 1 : pk <= 0 ? 0.001 : 1 - Math.cos(pk * Math.PI * 2.5) * Math.exp(-pk * 5);
+      if (pk > 0.15 && !this.popped.has(s.id)) {
+        this.popped.add(s.id);
+        if (!this.calm) this.stage.particles.burst('sparkle', s.lm.root.position.add(new Vector3(0, 2.4, 0)), 14, '#FFFFFF', WORLDS[i]?.colour ?? '#FFE066');
+      }
+      s.lm.root.scaling.setAll(pop * (1 + s.wiggle * 0.12 + Math.sin(this.time * 1.4 + s.angle) * 0.015));
       s.lm.root.rotation.z = w;
       for (const m of s.lm.movers) {
         if (m.kind === 'bob') m.node.position.y = m.base + Math.sin(this.time * 1.6 + m.phase) * 0.18;
         else if (m.kind === 'spin') m.node.rotation.y += dt * 2.4;
         else m.node.rotation.z = Math.sin(this.time * 1.8 + m.phase) * 0.12;
       }
-    }
+    });
     for (const c of this.clouds) {
       c.a += c.speed * dt;
       c.m.position.set(Math.cos(c.a) * c.r, c.y + Math.sin(this.time * 0.4 + c.a) * 0.4, Math.sin(c.a) * c.r);

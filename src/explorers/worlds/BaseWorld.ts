@@ -32,6 +32,11 @@ export interface WorldHost {
   hasMet(id: string): boolean;
   /** Play a recorded sound effect (animal calls). */
   effect(url: string): Promise<void>;
+  /** Toy instruments (Music and Dance World). */
+  drum(i: number): void;
+  xylo(note: string): void;
+  /** Background music on (the world's song) or resting. */
+  music(on: boolean): void;
 }
 
 /** The contract every playable world scene fulfils for the app shell. */

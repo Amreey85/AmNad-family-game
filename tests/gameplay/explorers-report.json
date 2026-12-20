@@ -1,12 +1,12 @@
 {
-  "when": "2026-12-20T09:52:08.350Z",
-  "passed": 44,
+  "when": "2026-12-20T18:49:19.758Z",
+  "passed": 47,
   "failed": 0,
   "results": [
     {
       "name": "Install screen caches the full game package for offline play",
       "ok": true,
-      "detail": "454/454 files, version ccc4b49e2129"
+      "detail": "568/568 files, version 11cd0f5ea4a3"
     },
     {
       "name": "Progress is stored in IndexedDB",
@@ -16,7 +16,7 @@
     {
       "name": "Asset integrity check: every cached file matches its SHA-256 hash",
       "ok": true,
-      "detail": "454 files, missing 0, corrupt 0"
+      "detail": "568 files, missing 0, corrupt 0"
     },
     {
       "name": "Choosing a buddy saves it and opens the world map",
@@ -29,7 +29,22 @@
       "detail": "{\"lastKeys\":[\"welcome\"],\"speaking\":true,\"clips\":2,\"fallbacks\":0}"
     },
     {
-      "name": "Coming-soon world gives a friendly voice reply and stays on the map",
+      "name": "Tapping a world opens its intro card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "The intro card describes the world out loud",
+      "ok": true,
+      "detail": "desc_ocean"
+    },
+    {
+      "name": "The card has a big Go button",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Closing the card stays on the map",
       "ok": true,
       "detail": ""
     },
@@ -86,7 +101,7 @@
     {
       "name": "Correct answers build letter mastery",
       "ok": true,
-      "detail": "{\"K\":1,\"P\":1,\"Y\":1,\"N\":1,\"J\":1}"
+      "detail": "{\"Q\":1,\"O\":1,\"S\":1,\"P\":1,\"V\":1}"
     },
     {
       "name": "Bun-Bun's Picnic opens",
@@ -136,7 +151,7 @@
     {
       "name": "Parent area integrity check reports all files OK",
       "ok": true,
-      "detail": "All 454 files are present and correct."
+      "detail": "All 568 files are present and correct."
     },
     {
       "name": "Break reminder appears and pauses play",
@@ -191,7 +206,7 @@
     {
       "name": "OFFLINE: Bahasa Malaysia narration plays from cached recordings (no fallback voice)",
       "ok": true,
-      "detail": "lang ms, clips 5, fallbacks 0"
+      "detail": "lang ms, clips 7, fallbacks 0"
     },
     {
       "name": "OFFLINE: Rescue Heroes City launches from the map",
@@ -206,7 +221,7 @@
     {
       "name": "EMBED: game announces lew:ready to the host app (origin-locked)",
       "ok": true,
-      "detail": "{\"type\":\"lew:ready\",\"protocol\":1,\"screen\":\"boot\",\"language\":\"ms\",\"stars\":5,\"lettersFound\":4,\"rounds\":2,\"playMinutes\":3}"
+      "detail": "{\"type\":\"lew:ready\",\"protocol\":1,\"screen\":\"boot\",\"language\":\"ms\",\"stars\":5,\"lettersFound\":4,\"rounds\":2,\"playMinutes\":4}"
     },
     {
       "name": "EMBED: host app can switch the language and gets the new state back",

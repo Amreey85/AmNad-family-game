@@ -507,3 +507,166 @@ export const paintBed: Painter = (c, s) => {
   c.arc(s * 0.58, s * 0.71, s * 0.04, 0.1 * Math.PI, 0.9 * Math.PI);
   c.stroke();
 };
+
+// ------------------------------------------------------------- Ocean, Art Studio, Music cards
+
+function fishShape(c: CanvasRenderingContext2D, s: number, x: number, y: number, r: number, fill: string, flip = false): void {
+  c.save();
+  c.translate(s * x, s * y);
+  if (flip) c.scale(-1, 1);
+  c.beginPath();
+  c.moveTo(-s * r * 0.9, 0);
+  c.lineTo(-s * r * 1.5, -s * r * 0.55);
+  c.lineTo(-s * r * 1.5, s * r * 0.55);
+  c.closePath();
+  c.fillStyle = fill;
+  c.fill();
+  outline(c, s, 0.02);
+  c.beginPath();
+  c.ellipse(0, 0, s * r, s * r * 0.68, 0, 0, Math.PI * 2);
+  c.fill();
+  outline(c, s, 0.02);
+  c.beginPath();
+  c.arc(s * r * 0.45, -s * r * 0.15, s * r * 0.16, 0, Math.PI * 2);
+  c.fillStyle = INK;
+  c.fill();
+  c.restore();
+}
+
+/** Say Hello: a smiling crab and a starfish on sand. */
+export const paintSea: Painter = (c, s) => {
+  blob(c, s, 0.5, 0.84, 0.44, 0.1, '#FFE3A3');
+  for (const x of [0.22, 0.78]) blob(c, s, x, 0.42, 0.09, 0.08, '#FF6F5E');
+  blob(c, s, 0.5, 0.6, 0.26, 0.18, '#FF6F5E');
+  for (const x of [0.42, 0.58]) {
+    blob(c, s, x, 0.36, 0.05, 0.05, '#FFFFFF');
+    blob(c, s, x, 0.37, 0.022, 0.022, INK);
+  }
+  c.strokeStyle = INK;
+  c.lineWidth = s * 0.02;
+  c.beginPath();
+  c.arc(s * 0.5, s * 0.6, s * 0.08, 0.15 * Math.PI, 0.85 * Math.PI);
+  c.stroke();
+  c.fillStyle = '#FFC233';
+  shapePath(c, 'star', s * 0.84, s * 0.82, s * 0.09);
+  c.fill();
+  outline(c, s, 0.018);
+};
+
+/** Colour Fish: three fish of different colours. */
+export const paintFish: Painter = (c, s) => {
+  fishShape(c, s, 0.36, 0.3, 0.16, '#FF5D73');
+  fishShape(c, s, 0.66, 0.52, 0.16, '#FFD23F', true);
+  fishShape(c, s, 0.38, 0.76, 0.16, '#3A86FF');
+};
+
+/** Beach Clean-up: a green bin with a bottle going in. */
+export const paintClean: Painter = (c, s) => {
+  rect(c, s, 0.3, 0.42, 0.4, 0.44, '#2EC27E', 0.05);
+  rect(c, s, 0.26, 0.34, 0.48, 0.1, '#1E9E62', 0.04);
+  c.save();
+  c.translate(s * 0.5, s * 0.64);
+  c.strokeStyle = '#FFFFFF';
+  c.lineWidth = s * 0.03;
+  for (let k = 0; k < 3; k++) {
+    c.rotate((Math.PI * 2) / 3);
+    c.beginPath();
+    c.arc(0, -s * 0.08, s * 0.05, Math.PI, Math.PI * 1.8);
+    c.stroke();
+  }
+  c.restore();
+  c.save();
+  c.translate(s * 0.72, s * 0.18);
+  c.rotate(0.6);
+  rect(c, s, -0.05, -0.1, 0.1, 0.2, '#7FD8FF', 0.04);
+  rect(c, s, -0.025, -0.15, 0.05, 0.06, '#3A86FF', 0.01);
+  c.restore();
+};
+
+/** Colouring: an easel with a half-painted flower. */
+export const paintColour: Painter = (c, s) => {
+  rect(c, s, 0.2, 0.14, 0.6, 0.56, '#FFFFFF', 0.03);
+  c.strokeStyle = '#C48A50';
+  c.lineWidth = s * 0.04;
+  c.beginPath();
+  c.moveTo(s * 0.3, s * 0.7);
+  c.lineTo(s * 0.22, s * 0.92);
+  c.moveTo(s * 0.7, s * 0.7);
+  c.lineTo(s * 0.78, s * 0.92);
+  c.stroke();
+  const pet = ['#FF5D73', '#FFD23F', '#3A86FF', '#9B5DE5', '#FFFFFF'];
+  pet.forEach((col, k) => {
+    const a = (-90 + 72 * k) * (Math.PI / 180);
+    blob(c, s, 0.5 + Math.cos(a) * 0.12, 0.42 + Math.sin(a) * 0.12, 0.07, 0.07, col);
+  });
+  blob(c, s, 0.5, 0.42, 0.06, 0.06, '#FF9F1C');
+};
+
+/** Paint Mix: red and yellow drops making orange. */
+export const paintMix: Painter = (c, s) => {
+  blob(c, s, 0.28, 0.3, 0.13, 0.13, '#FF4D5E');
+  blob(c, s, 0.72, 0.3, 0.13, 0.13, '#FFD23F');
+  blob(c, s, 0.5, 0.72, 0.2, 0.15, '#FF8A2A');
+  bigGlyph(c, '+', s * 0.5, s * 0.3, s * 0.2);
+};
+
+/** Shape Builder: a house made from a square and a triangle. */
+export const paintBuild: Painter = (c, s) => {
+  c.fillStyle = '#FF9F5A';
+  shapePath(c, 'square', s * 0.5, s * 0.64, s * 0.22);
+  c.fill();
+  outline(c, s, 0.02);
+  c.fillStyle = '#FF5D73';
+  shapePath(c, 'triangle', s * 0.5, s * 0.3, s * 0.26);
+  c.fill();
+  outline(c, s, 0.02);
+  c.fillStyle = '#7FD8FF';
+  shapePath(c, 'circle', s * 0.5, s * 0.64, s * 0.08);
+  c.fill();
+  outline(c, s, 0.018);
+};
+
+/** Copy the Beat: two drums with sticks. */
+export const paintDrums: Painter = (c, s) => {
+  rect(c, s, 0.12, 0.48, 0.36, 0.34, '#FF5D73', 0.04);
+  blob(c, s, 0.3, 0.48, 0.18, 0.06, '#FFF8EC');
+  rect(c, s, 0.54, 0.56, 0.32, 0.26, '#3A86FF', 0.04);
+  blob(c, s, 0.7, 0.56, 0.16, 0.05, '#FFF8EC');
+  c.strokeStyle = '#C48A50';
+  c.lineWidth = s * 0.035;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(s * 0.18, s * 0.16);
+  c.lineTo(s * 0.32, s * 0.42);
+  c.moveTo(s * 0.82, s * 0.2);
+  c.lineTo(s * 0.68, s * 0.5);
+  c.stroke();
+  blob(c, s, 0.18, 0.16, 0.04, 0.04, '#FFD23F');
+  blob(c, s, 0.82, 0.2, 0.04, 0.04, '#FFD23F');
+};
+
+/** Rainbow Xylophone: eight bars in rainbow colours. */
+export const paintXylo: Painter = (c, s) => {
+  const cols = ['#FF4D5E', '#FF8A2A', '#FFD23F', '#5ED36A', '#2EC2B0', '#3A86FF', '#7B5CFF', '#D35CFF'];
+  cols.forEach((col, i) => rect(c, s, 0.1 + i * 0.1, 0.2 + i * 0.03, 0.08, 0.62 - i * 0.06, col, 0.02));
+  blob(c, s, 0.84, 0.16, 0.05, 0.05, '#FF5D73');
+};
+
+/** Dance Party: a disco ball with sparkles. */
+export const paintDance: Painter = (c, s) => {
+  c.strokeStyle = INK;
+  c.lineWidth = s * 0.02;
+  c.beginPath();
+  c.moveTo(s * 0.5, 0);
+  c.lineTo(s * 0.5, s * 0.2);
+  c.stroke();
+  blob(c, s, 0.5, 0.44, 0.24, 0.24, '#D8DFEE');
+  c.fillStyle = '#FFFFFF';
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) if ((i + j) % 2 === 0) c.fillRect(s * (0.34 + i * 0.065), s * (0.28 + j * 0.065), s * 0.05, s * 0.05);
+  const cols = ['#FF5D73', '#FFD23F', '#3A86FF', '#2EC27E'];
+  cols.forEach((col, k) => {
+    c.fillStyle = col;
+    shapePath(c, 'star', s * (0.14 + k * 0.24), s * (0.84 + (k % 2) * 0.04), s * 0.06);
+    c.fill();
+  });
+};

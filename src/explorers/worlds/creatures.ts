@@ -9,7 +9,7 @@ import type { MaterialLibrary } from '../../engine/materials';
 import type { Scene, TransformNode } from '../../engine/babylon';
 import { Builder, buildFace, OUTLINE, type Rig } from '../../characters/models';
 
-export type CreatureKind = 'dragon' | 'lion' | 'elephant' | 'giraffe' | 'zebra' | 'monkey' | 'hippo' | 'parrot' | 'frog';
+export type CreatureKind = 'dragon' | 'lion' | 'elephant' | 'giraffe' | 'zebra' | 'monkey' | 'hippo' | 'parrot' | 'frog' | 'turtle' | 'crab' | 'octopus';
 
 interface Palette {
   fur: string;
@@ -29,6 +29,9 @@ const PAL: Record<CreatureKind, Palette> = {
   hippo: { fur: '#B79AD8', dark: '#9479BD', belly: '#E6D8F5', accent: '#FF9CBC' },
   parrot: { fur: '#FF4D5E', dark: '#D93245', belly: '#FFD23F', accent: '#3A86FF', feet: '#9A9AA8' },
   frog: { fur: '#7AD65B', dark: '#4DB33A', belly: '#E8F7B0', accent: '#FF7EB6' },
+  turtle: { fur: '#8EDB8A', dark: '#2E9E6A', belly: '#F4EFC2', accent: '#7FE0C0' },
+  crab: { fur: '#FF6F5E', dark: '#E0483A', belly: '#FFD3C4', accent: '#FFE1D9' },
+  octopus: { fur: '#C08BFF', dark: '#9A5FE0', belly: '#EBD9FF', accent: '#FF9EBB' },
 };
 
 /** Chibi style: head about 1.3x larger than life, eyes a little bigger still. */
@@ -45,7 +48,7 @@ export function buildCreature(scene: Scene, mats: MaterialLibrary, kind: Creatur
   visual.scaling.setAll(scale);
   const tall = kind === 'giraffe' ? 0.5 : 0;
   const body = b.node('body', visual, 0, 0.36, 0);
-  const chunky = kind === 'hippo' || kind === 'elephant' ? 1.18 : 1;
+  const chunky = kind === 'hippo' || kind === 'elephant' ? 1.18 : kind === 'crab' ? 1.3 : kind === 'turtle' ? 1.1 : 1;
 
   // Legs with round feet.
   const legs: TransformNode[] = [];
@@ -78,6 +81,26 @@ export function buildCreature(scene: Scene, mats: MaterialLibrary, kind: Creatur
     for (let i = 0; i < 3; i++) b.cyl(body, pal.accent, 0, 0.62 - i * 0.18, 0.3 + i * 0.02, 0, 0.14, 0.16, 6).rotation.x = -0.9;
   }
   if (kind === 'parrot') for (const side of [-1, 1]) b.ball(body, pal.accent, side * 0.3, 0.25, 0.08, 0.14, 0.42, 0.3).rotation.z = side * 0.25;
+  if (kind === 'turtle') {
+    // A domed shell with soft hexagon patches.
+    b.ball(body, pal.dark, 0, 0.36, 0.12, 0.84, 0.7, 0.72);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      b.ball(body, pal.accent, Math.cos(a) * 0.26, 0.42 + Math.sin(a) * 0.16, 0.44, 0.2, 0.16, 0.08);
+    }
+    b.ball(body, pal.accent, 0, 0.58, 0.36, 0.24, 0.2, 0.1);
+    b.torus(body, '#F4EFC2', 0, 0.18, 0.06, 0.8, 0.06).rotation.x = 0.15;
+  }
+  if (kind === 'octopus') {
+    // Six curly tentacles around the base (the two legs make eight).
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + 0.5;
+      const t = b.capsule(body, pal.fur, Math.cos(a) * 0.3, -0.02, Math.sin(a) * 0.26, 0.07, 0.34);
+      t.rotation.z = Math.cos(a) * 0.9;
+      t.rotation.x = -Math.sin(a) * 0.9;
+      b.ball(body, pal.accent, Math.cos(a) * 0.44, -0.14, Math.sin(a) * 0.38, 0.1);
+    }
+  }
 
   // Arms (wings for the parrot).
   const arms: TransformNode[] = [];
@@ -85,6 +108,13 @@ export function buildCreature(scene: Scene, mats: MaterialLibrary, kind: Creatur
     const arm = b.node('arm', body, side * 0.32 * chunky, 0.4, 0);
     if (kind === 'parrot') {
       b.ball(arm, '#2EC27E', side * 0.04, -0.12, 0.02, 0.14, 0.38, 0.26).rotation.z = side * 0.3;
+    } else if (kind === 'crab') {
+      // Big friendly claws.
+      b.capsule(arm, pal.fur, side * 0.06, -0.08, 0, 0.06, 0.24);
+      b.ball(arm, pal.fur, side * 0.12, -0.26, -0.06, 0.26, 0.3, 0.2);
+      b.ball(arm, pal.dark, side * 0.2, -0.38, -0.1, 0.12, 0.16, 0.12).rotation.z = side * 0.5;
+    } else if (kind === 'turtle') {
+      b.ball(arm, pal.fur, side * 0.08, -0.16, 0, 0.18, 0.38, 0.12).rotation.z = side * 0.5;
     } else {
       b.capsule(arm, pal.fur, side * 0.02, -0.12, 0, 0.075 * chunky, 0.3);
       b.ball(arm, kind === 'monkey' ? pal.belly : pal.fur, side * 0.03, -0.27, 0, 0.13 * chunky);
@@ -105,6 +135,8 @@ export function buildCreature(scene: Scene, mats: MaterialLibrary, kind: Creatur
     b.cyl(tail, pal.accent, 0, 0.14, 0.4, 0, 0.16, 0.18, 4).rotation.x = -1.2;
   } else if (kind === 'parrot') {
     for (const [c, x] of [['#3A86FF', -0.07], ['#FFD23F', 0], ['#2EC27E', 0.07]] as const) b.ball(tail, c, x, -0.06, 0.2, 0.09, 0.08, 0.36).rotation.x = 0.7;
+  } else if (kind === 'turtle') {
+    b.cyl(tail, pal.fur, 0, 0.02, 0.18, 0, 0.12, 0.2, 8).rotation.x = -1.3;
   } else if (kind === 'zebra' || kind === 'giraffe' || kind === 'elephant' || kind === 'hippo') {
     b.capsule(tail, pal.fur, 0, 0.06, 0.08, 0.03, 0.3).rotation.x = -0.4;
     b.ball(tail, kind === 'zebra' ? pal.dark : pal.accent, 0, -0.08, 0.14, 0.08);
@@ -183,6 +215,37 @@ export function buildCreature(scene: Scene, mats: MaterialLibrary, kind: Creatur
       eyes = chibiFace(b, head, { eyeY: 0.6, eyeX: 0.22, front: 0.24, scale: 1.25 });
       b.torus(head, '#2A1E3B', 0, 0.18, -0.32, 0.34, 0.03).rotation.x = 1.3;
       for (const side of [-1, 1]) b.ball(head, pal.accent, side * 0.3, 0.24, -0.24, 0.12, 0.07, 0.05);
+      break;
+    }
+    case 'turtle': {
+      b.ball(head, pal.belly, 0, 0.18, -0.3, 0.46, 0.28, 0.26);
+      b.torus(head, '#2A1E3B', 0, 0.16, -0.38, 0.18, 0.022).rotation.x = 1.25;
+      eyes = chibiFace(b, head, { eyeY: 0.42, eyeX: 0.16, front: 0.31, scale: 1.1 });
+      // A little sun hat with a flower.
+      b.cyl(head, '#FFE7A3', 0, 0.68, 0.04, 0.9, 0.9, 0.04, 22);
+      b.ball(head, '#FFE7A3', 0, 0.74, 0.04, 0.46, 0.24, 0.46);
+      b.torus(head, '#FF7EB6', 0, 0.72, 0.04, 0.48, 0.05);
+      b.ball(head, '#FFFFFF', 0.24, 0.78, -0.08, 0.12);
+      b.ball(head, '#FFD23F', 0.24, 0.78, -0.14, 0.06);
+      break;
+    }
+    case 'crab': {
+      // Eyes on little stalks, a wide smile.
+      for (const side of [-1, 1]) b.cyl(head, pal.fur, side * 0.17, 0.62, -0.06, 0.08, 0.1, 0.24, 8);
+      eyes = chibiFace(b, head, { eyeY: 0.5, eyeX: 0.17, front: 0.3, scale: 1.15 });
+      b.torus(head, '#2A1E3B', 0, 0.2, -0.33, 0.26, 0.025).rotation.x = 1.25;
+      for (let i = 0; i < 3; i++) b.ball(head, pal.accent, -0.2 + i * 0.2, 0.62, 0.22, 0.12, 0.08, 0.08);
+      break;
+    }
+    case 'octopus': {
+      for (let i = 0; i < 5; i++) {
+        const a = i * 1.3;
+        b.ball(head, pal.dark, Math.cos(a) * 0.3, 0.52 + Math.sin(a) * 0.12, 0.2, 0.12, 0.1, 0.06);
+      }
+      eyes = chibiFace(b, head, { eyeY: 0.38, eyeX: 0.16, front: 0.33, scale: 1.2 });
+      b.torus(head, '#2A1E3B', 0, 0.16, -0.34, 0.1, 0.025).rotation.x = 1.4;
+      b.ball(head, '#FFD23F', -0.2, 0.7, -0.08, 0.16, 0.12, 0.12); // a bow
+      b.ball(head, '#FFD23F', -0.04, 0.7, -0.1, 0.16, 0.12, 0.12);
       break;
     }
     case 'dragon':

@@ -85,6 +85,10 @@ const EN = {
     'little-doctor': 'Little doctor',
     'little-baker': 'Little baker',
     'town-helper': 'Town helper',
+    'sea-friend': 'Sea friend',
+    'ocean-helper': 'Ocean helper',
+    'little-artist': 'Little artist',
+    'music-star': 'Music star',
   } as Record<string, string>,
 };
 
@@ -171,6 +175,10 @@ const MS: Dict = {
     'little-doctor': 'Doktor cilik',
     'little-baker': 'Pembuat kek cilik',
     'town-helper': 'Penolong pekan',
+    'sea-friend': 'Kawan laut',
+    'ocean-helper': 'Penolong laut',
+    'little-artist': 'Pelukis cilik',
+    'music-star': 'Bintang muzik',
   },
 };
 
@@ -204,6 +212,15 @@ const GAME_NAMES: Record<string, { en: string; ms: string }> = {
   teeth: { en: 'Brush Teeth', ms: 'Gosok Gigi' },
   bake: { en: 'Bake a Cake', ms: 'Buat Kek' },
   bed: { en: 'Bedtime', ms: 'Masa Tidur' },
+  sea: { en: 'Say Hello', ms: 'Sapa Kawan' },
+  fish: { en: 'Colour Fish', ms: 'Ikan Warna' },
+  clean: { en: 'Beach Clean-up', ms: 'Bersihkan Pantai' },
+  colour: { en: 'Colouring', ms: 'Mewarna' },
+  mix: { en: 'Paint Mix', ms: 'Campur Warna' },
+  build: { en: 'Shape Builder', ms: 'Bina Bentuk' },
+  drums: { en: 'Copy the Beat', ms: 'Ikut Rentak' },
+  xylo: { en: 'Rainbow Xylophone', ms: 'Zilofon Pelangi' },
+  dance: { en: 'Dance Party', ms: 'Parti Tari' },
 };
 export const gameName = (id: string): string => GAME_NAMES[id]?.[lang] ?? id;
 
@@ -213,5 +230,9 @@ const WORLD_NAMES: Record<string, { en: string; ms: string }> = {
   safari: { en: 'Animal Safari', ms: 'Safari Haiwan' },
   town: { en: 'Little Town', ms: 'Pekan Kecil' },
   lane: { en: 'Letter Lane', ms: 'Lorong Huruf' },
+  rescue: { en: 'Rescue Heroes City', ms: 'Bandar Wira Penyelamat' },
+  ocean: { en: 'Ocean Discovery', ms: 'Penemuan Lautan' },
+  art: { en: 'Creative Art Studio', ms: 'Studio Seni Kreatif' },
+  music: { en: 'Music and Dance', ms: 'Muzik dan Tarian' },
 };
 export const worldName = (id: string): string => WORLD_NAMES[id]?.[lang] ?? id;

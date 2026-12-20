@@ -23,17 +23,20 @@ import { LaneWorld } from './lane/LaneWorld';
 import { TraceGame } from './abc/TraceGame';
 import { NumberWorld } from './numbers/NumberWorld';
 import { SafariWorld } from './safari/SafariWorld';
+import { OceanWorld } from './ocean/OceanWorld';
+import { ArtWorld } from './art/ArtWorld';
+import { MusicWorld } from './music/MusicWorld';
 import { TownWorld } from './town/TownWorld';
 import type { WorldHost, WorldScene } from './worlds/BaseWorld';
-import { animalCanvas, canvasArt, paintBubbles, paintCount, paintGarden, paintHello, paintHide, paintHunt, paintLane, paintPicnic, paintTrace, paintShapes, paintSounds, paintVet, paintTeeth, paintBake, paintBed, pictureCanvas, type Painter } from './ui/art';
+import { animalCanvas, canvasArt, paintBubbles, paintCount, paintGarden, paintHello, paintHide, paintHunt, paintLane, paintPicnic, paintTrace, paintShapes, paintSounds, paintVet, paintTeeth, paintBake, paintBed, paintSea, paintFish, paintClean, paintColour, paintMix, paintBuild, paintDrums, paintXylo, paintDance, pictureCanvas, type Painter } from './ui/art';
 import { ParentArea } from './ui/ParentArea';
 import { badgeName, gameName, setUiLanguage, tx, worldName } from './ui/text';
 import { worldDef, type WorldId } from './worlds/registry';
 
 /** Worlds that run as 3D scenes inside this app (Letter Lane is reached from ABC Adventure). */
-type PlayId = 'abc' | 'numbers' | 'safari' | 'town' | 'lane';
+type PlayId = 'abc' | 'numbers' | 'safari' | 'town' | 'lane' | 'ocean' | 'art' | 'music';
 type Screen = 'boot' | 'buddy' | 'hub' | 'leaving' | PlayId;
-const PLAY_IDS: PlayId[] = ['abc', 'numbers', 'safari', 'town', 'lane'];
+const PLAY_IDS: PlayId[] = ['abc', 'numbers', 'safari', 'town', 'lane', 'ocean', 'art', 'music'];
 
 interface PlayDef {
   song: Song;
@@ -78,6 +81,27 @@ const PLAY: Record<PlayId, PlayDef> = {
     colour: '#FF9F1C',
     games: [],
     preload: ['lane_intro', 'lane_hint', 'lane_prompt', 'lane_miss', 'try_again'],
+  },
+  ocean: {
+    song: 'ocean',
+    menuLine: 'ocean_menu',
+    colour: '#06B6D4',
+    games: [['sea', paintSea, '#FF6F5E'], ['fish', paintFish, '#3A86FF'], ['clean', paintClean, '#2EC27E']],
+    preload: ['ocean_intro', 'ocean_menu', 'sea_intro', 'fish_intro', 'fish_prompt', 'clean_intro', 'clean_more', 'try_again', 'num_1', 'num_2', 'num_3'],
+  },
+  art: {
+    song: 'art',
+    menuLine: 'art_menu',
+    colour: '#FF6FB5',
+    games: [['colour', paintColour, '#FF6FB5'], ['mix', paintMix, '#FF9F1C'], ['build', paintBuild, '#9B5DE5']],
+    preload: ['art_intro', 'art_menu', 'colour_intro', 'mix_intro', 'mix_same', 'build_intro', 'build_find', 'try_again'],
+  },
+  music: {
+    song: 'music',
+    menuLine: 'music_menu',
+    colour: '#FFC233',
+    games: [['drums', paintDrums, '#FF5D73'], ['xylo', paintXylo, '#3A86FF'], ['dance', paintDance, '#9B5DE5']],
+    preload: ['music_intro', 'music_menu', 'drums_intro', 'drums_listen', 'drums_turn', 'drums_again', 'xylo_intro', 'dance_intro', 'dance_jump', 'dance_spin', 'dance_wave', 'dance_clap'],
   },
 };
 const isPlay = (s: string): s is PlayId => (PLAY_IDS as string[]).includes(s);
@@ -194,6 +218,11 @@ export class ExplorersApp {
     this.layer.append(
       h('div', { class: 'lew-screen boot', 'data-screen': 'boot' },
         h('div', { class: 'boot-sky' }, h('span', { class: 'cloud c1' }), h('span', { class: 'cloud c2' }), h('span', { class: 'cloud c3' })),
+        h('div', { class: 'boot-rainbow', 'aria-hidden': 'true' }, ...['#FF5D73', '#FF9F1C', '#FFD23F', '#2EC27E', '#3A86FF', '#9B5DE5'].map((c, i) => h('i', { style: `--c:${c};--i:${i}` }))),
+        h('div', { class: 'boot-sparkles', 'aria-hidden': 'true' }, ...Array.from({ length: 14 }, (_, i) => h('i', { style: `--x:${(i * 37) % 100}%;--y:${(i * 53) % 90}%;--i:${i}` }))),
+        // A parade of bubbles, one per world, floating up around the title.
+        h('div', { class: 'boot-parade', 'aria-hidden': 'true' }, ...([paintGarden, paintCount, paintHello, paintFish, paintBake, paintColour, paintDrums, paintDance] as Painter[]).map((p, i) =>
+          h('span', { class: 'bubble', style: `--i:${i};--x:${6 + i * 12.4}%` }, canvasArt(p, 120)))),
         h('div', { class: 'boot-logo' }, canvasArt(paintGarden, 220), title),
         h('div', { class: 'boot-status', 'data-testid': 'boot-status' }, h('div', { class: 'bar' }, h('i', {})), h('span', { class: 'txt' }, tx('preparing'))),
       ),
@@ -207,13 +236,48 @@ export class ExplorersApp {
     play.addEventListener('click', () => {
       this.audio.unlock();
       this.sfx('button');
-      if (this.firstBuddy) this.showBuddyPicker(true);
-      else this.toHub(true);
+      void this.playSting().then(() => {
+        if (this.firstBuddy) this.showBuddyPicker(true);
+        else this.toHub(true);
+      });
     });
     scr.querySelector('.boot-status')?.before(play);
     scr.querySelector('.boot-status')?.before(this.languagePicker());
     this.firstBuddy = this.store.data.worldVisits.hub === undefined;
     this.renderPill();
+  }
+
+  /**
+   * Four-second opening sting (rendered with Remotion, see tools/remotion-sting)
+   * between Play and the buddy picker / map. Silent, tap anywhere to skip,
+   * skipped for reduced motion and automated tests, cached by the service worker.
+   */
+  private playSting(): Promise<void> {
+    const params = new URLSearchParams(location.search);
+    if (params.has('test') || params.has('nosting') || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
+    return new Promise((resolve) => {
+      const video = h('video', { class: 'sting-video', muted: '', playsinline: '', autoplay: '', preload: 'auto', 'aria-hidden': 'true' }) as HTMLVideoElement;
+      video.muted = true;
+      video.playsInline = true;
+      video.src = './intro/sting.mp4';
+      const wrap = h('div', { class: 'sting', 'data-testid': 'sting', role: 'presentation' }, video);
+      let done = false;
+      const finish = (): void => {
+        if (done) return;
+        done = true;
+        window.clearTimeout(guard);
+        wrap.classList.add('out');
+        window.setTimeout(() => wrap.remove(), 300);
+        resolve();
+      };
+      // Never hold a child on a stalled video: give up after 6 s, or straight away on an error.
+      const guard = window.setTimeout(finish, 6000);
+      video.addEventListener('ended', finish);
+      video.addEventListener('error', finish);
+      wrap.addEventListener('pointerdown', finish);
+      this.layer.append(wrap);
+      void video.play().catch(finish);
+    });
   }
 
   /** Big English / Bahasa Malaysia choice on the start screen; the choice speaks itself. */
@@ -461,6 +525,81 @@ export class ExplorersApp {
       void this.say('coming_soon');
       return;
     }
+    this.worldCard(id);
+  }
+
+  /** Short world descriptions shown (and spoken) on the intro card. */
+  private static readonly DESC: Record<WorldId, { en: string; ms: string }> = {
+    abc: { en: 'Find letters, pop balloons and learn to write.', ms: 'Cari huruf, pecahkan belon dan belajar menulis.' },
+    numbers: { en: 'Count, sort shapes and pop number bubbles.', ms: 'Kira, susun bentuk dan pecahkan buih nombor.' },
+    safari: { en: 'Meet the animals and hear their sounds.', ms: 'Berkenalan dengan haiwan dan dengar bunyi mereka.' },
+    rescue: { en: 'Run, jump and rescue the kittens.', ms: 'Lari, lompat dan selamatkan anak kucing.' },
+    ocean: { en: 'Meet sea friends, find fish and clean the beach.', ms: 'Jumpa kawan laut, cari ikan dan bersihkan pantai.' },
+    town: { en: 'Be a pet doctor, brush teeth, bake and get ready for bed.', ms: 'Jadi doktor haiwan, gosok gigi, buat kek dan bersedia tidur.' },
+    art: { en: 'Colour pictures, mix paints and build with shapes.', ms: 'Warnakan gambar, campur cat dan bina dengan bentuk.' },
+    music: { en: 'Play the drums, the xylophone and dance!', ms: 'Main dram, zilofon dan menari!' },
+  };
+
+  /** Animated intro card: what a world is about, spoken aloud, with a big Go button. */
+  private worldCard(id: WorldId): void {
+    this.closeWorldCard(false);
+    const w = worldDef(id);
+    const lang = this.store.data.settings.language;
+    const play = isPlay(id) ? PLAY[id] : null;
+    const tiles: HTMLElement[] = play
+      ? play.games.map(([g, painter, c], i) => h('div', { class: 'wc-tile', style: `--c:${c};--i:${i}` }, canvasArt(painter, 150), h('span', {}, gameName(g))))
+      : (['biscuit', 'pepper', 'poppy'] as HeroId[]).map((hid, i) => {
+          const src = this.portraits[hid];
+          return h('div', { class: 'wc-tile', style: `--c:${w.colour};--i:${i}` }, src ? h('img', { src, alt: '' }) : icon('paw'));
+        });
+    const stars = play ? play.games.reduce((a, [g]) => a + (this.store.data.games[g]?.stars ?? 0), 0) : 0;
+    const name = worldName(id);
+    // Letters bounce in one by one; words never break mid-word on small screens.
+    let li = 0;
+    const letters = name.split(' ').map((word) => h('span', { class: 'wd' }, ...[...word].map((ch) => h('span', { class: 'ch', style: `--i:${li++}` }, ch))));
+    const go = h('button', { class: 'wc-go', 'data-testid': 'world-go', 'aria-label': tx('tapToPlay') }, icon('play'));
+    const close = h('button', { class: 'wc-close', 'data-testid': 'world-card-close', 'aria-label': tx('close') }, icon('close'));
+    const card = h('div', { class: 'world-card', style: `--c:${w.colour}`, role: 'dialog', 'aria-label': name, 'data-testid': 'world-card', 'data-world': id },
+      h('div', { class: 'wc-rays' }),
+      close,
+      h('h2', { class: 'wc-name' }, ...letters),
+      h('p', { class: 'wc-desc' }, ExplorersApp.DESC[id][lang === 'ms' ? 'ms' : 'en']),
+      h('div', { class: 'wc-tiles' }, ...tiles),
+      h('div', { class: 'wc-foot' }, stars ? h('span', { class: 'wc-stars' }, icon('star'), String(stars)) : null, go),
+    );
+    const scrim = h('div', { class: 'world-card-scrim', 'data-testid': 'world-card-scrim' }, card);
+    scrim.addEventListener('click', (e) => {
+      if (e.target === scrim) this.closeWorldCard(true);
+    });
+    close.addEventListener('click', () => this.closeWorldCard(true));
+    go.addEventListener('click', () => {
+      if (this.screen !== 'hub') return;
+      this.sfx('button');
+      void this.say('lets_go');
+      this.closeWorldCard(false);
+      void this.goWorld(id);
+    });
+    this.hudEl.append(scrim);
+    this.hub?.focus(id);
+    this.voice.stop();
+    void this.say(`desc_${id}`);
+  }
+
+  private closeWorldCard(sound: boolean): void {
+    const old = this.hudEl.querySelector<HTMLElement>('.world-card-scrim');
+    if (!old) return;
+    if (sound) {
+      this.sfx('soft');
+      this.voice.stop();
+    }
+    this.hub?.focus(null);
+    old.classList.add('out');
+    old.style.pointerEvents = 'none';
+    window.setTimeout(() => old.remove(), 260);
+  }
+
+  private async goWorld(id: WorldId): Promise<void> {
+    if (this.screen !== 'hub') return;
     this.screen = 'leaving';
     this.setInteractive(false);
     clear(this.hudEl);
@@ -509,6 +648,9 @@ export class ExplorersApp {
       animalMet: (id) => this.animalMet(id),
       hasMet: (id) => this.store.data.animalsMet.includes(id),
       effect: (url) => (this.onBreak ? Promise.resolve() : this.voice.playEffect(url)),
+      drum: (i) => this.audio.drum(i),
+      xylo: (n) => this.audio.xylo(n),
+      music: (on) => this.audio.playMusic(on ? (isPlay(this.screen) ? PLAY[this.screen].song : 'world') : null),
     };
   }
 
@@ -518,6 +660,9 @@ export class ExplorersApp {
     if (id === 'safari') return new SafariWorld(this.host, this.worldHost(), buddy);
     if (id === 'town') return new TownWorld(this.host, this.worldHost(), buddy);
     if (id === 'lane') return new LaneWorld(this.host, this.worldHost(), buddy);
+    if (id === 'ocean') return new OceanWorld(this.host, this.worldHost(), buddy);
+    if (id === 'art') return new ArtWorld(this.host, this.worldHost(), buddy);
+    if (id === 'music') return new MusicWorld(this.host, this.worldHost(), buddy);
     return new AbcWorld(this.host, {
       ...this.worldHost(),
       letterFound: (l) => this.letterFound(l),
@@ -694,7 +839,9 @@ export class ExplorersApp {
     if (id === 'lane') return;
     this.ui.querySelector('.world-title')?.remove();
     const name = worldName(id);
-    const letters = [...name].map((ch, i) => h('span', { class: ch === ' ' ? 'sp' : 'ch', style: `--i:${i}` }, ch === ' ' ? '\u00a0' : ch));
+    // Letters bounce in one by one; words never break mid-word on small screens.
+    let li = 0;
+    const letters = name.split(' ').map((word) => h('span', { class: 'wd' }, ...[...word].map((ch) => h('span', { class: 'ch', style: `--i:${li++}` }, ch))));
     const card = h('div', { class: 'world-title', style: `--c:${PLAY[id].colour}`, 'data-testid': 'world-title', 'aria-hidden': 'true' },
       h('div', { class: 'burst' }),
       h('div', { class: 'ribbon' }, ...letters),
