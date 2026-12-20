@@ -6,7 +6,7 @@
  */
 import { AudioManager, type Sfx } from '../audio/AudioManager';
 import { HEROES, HERO_ORDER } from '../characters/heroes';
-import type { HeroId } from '../core/types';
+import type { HeroId, Language } from '../core/types';
 import { EngineHost } from '../engine/EngineHost';
 import { setLanguage, t } from '../localization/i18n';
 import { clear, h, icon } from '../ui/dom';
@@ -14,6 +14,7 @@ import { AbcWorld, type AbcMode } from './abc/AbcWorld';
 import { LETTERS, letterInfo, voiceKeys } from './abc/letters';
 import { PRAISE_KEYS } from './audio/lines';
 import { VoiceBank } from './audio/VoiceBank';
+import { EmbedBridge, embedConfig } from './embed/EmbedBridge';
 import { HubScene } from './hub/HubScene';
 import { OfflineManager } from './offline/OfflineManager';
 import { ProgressStore } from './store/ProgressStore';
@@ -46,6 +47,8 @@ export class ExplorersApp {
   private firstBuddy = false;
   private praiseIdx = 0;
   private cardTimer = 0;
+  private embed: EmbedBridge | null = null;
+  private hostMuted = false;
 
   constructor(root: HTMLElement) {
     const canvas = h('canvas', { id: 'game', 'aria-label': 'Little Explorers World', tabindex: '0' }) as HTMLCanvasElement;
@@ -104,6 +107,7 @@ export class ExplorersApp {
     document.addEventListener('gesturestart', (e) => e.preventDefault());
     document.addEventListener('dblclick', (e) => e.preventDefault());
     window.setInterval(() => this.tick(), 1000);
+    this.startEmbed();
     this.exposeTestHooks();
     this.bootReady();
   }
@@ -148,8 +152,64 @@ export class ExplorersApp {
       else this.toHub(true);
     });
     scr.querySelector('.boot-status')?.before(play);
+    scr.querySelector('.boot-status')?.before(this.languagePicker());
     this.firstBuddy = this.store.data.worldVisits.hub === undefined;
     this.renderPill();
+  }
+
+  /** Big English / Bahasa Malaysia choice on the start screen; the choice speaks itself. */
+  private languagePicker(): HTMLElement {
+    const opts: Array<[Language, string, string]> = [
+      ['en', 'English', '🇬🇧'],
+      ['ms', 'Bahasa Malaysia', '🇲🇾'],
+    ];
+    const wrap = h('div', { class: 'lang-pick', role: 'radiogroup', 'aria-label': 'Language / Bahasa' });
+    const paint = (): void => {
+      for (const b of wrap.querySelectorAll<HTMLElement>('button')) {
+        const on = b.dataset.lang === this.store.data.settings.language;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-checked', String(on));
+      }
+    };
+    for (const [code, label, flag] of opts) {
+      const b = h('button', { class: 'lang-btn', role: 'radio', 'data-lang': code, 'data-testid': `lang-pick-${code}` },
+        h('span', { class: 'flag', 'aria-hidden': 'true' }, flag), h('span', { class: 'lbl' }, label));
+      b.addEventListener('click', () => {
+        this.audio.unlock();
+        this.sfx('button');
+        this.store.data.settings.language = code;
+        this.store.save();
+        this.applySettings();
+        this.retitleBoot();
+        paint();
+        void this.say('welcome');
+      });
+      wrap.append(b);
+    }
+    paint();
+    return wrap;
+  }
+
+  private retitleBoot(): void {
+    for (const b of this.layer.querySelectorAll<HTMLElement>('.lang-btn')) {
+      const on = b.dataset.lang === this.store.data.settings.language;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-checked', String(on));
+    }
+    const old = this.layer.querySelector('.boot .lew-title');
+    if (!old) return;
+    const t = tx('title');
+    old.setAttribute('aria-label', t);
+    clear(old as HTMLElement);
+    t.split(' ').forEach((w, wi) => {
+      old.append(h('span', { class: 'word' }, ...[...w].map((ch, ci) => {
+        const el = h('span', { class: `ltr c${(wi * 3 + ci) % 5}` }, ch);
+        el.style.setProperty('--i', String(wi * 8 + ci));
+        return el;
+      })));
+    });
+    const play = this.layer.querySelector('[data-testid=play]');
+    play?.setAttribute('aria-label', tx('tapToPlay'));
   }
 
   // ------------------------------------------------------------------ settings & progress
@@ -159,8 +219,8 @@ export class ExplorersApp {
     setUiLanguage(s.language);
     setLanguage(s.language);
     this.voice.language = s.language;
-    this.audio.setVolumes(s.music, s.sfx);
-    this.audio.setVoiceVolume(s.voice);
+    this.audio.setVolumes(this.hostMuted ? 0 : s.music, this.hostMuted ? 0 : s.sfx);
+    this.audio.setVoiceVolume(this.hostMuted ? 0 : s.voice);
     this.hub?.setHidden(s.hiddenWorlds);
     this.document();
     this.renderPill();
@@ -190,6 +250,7 @@ export class ExplorersApp {
   }
 
   private tick(): void {
+    this.embed?.sync();
     if (document.hidden || this.onBreak || (this.screen !== 'hub' && this.screen !== 'abc')) return;
     this.store.data.playSeconds++;
     this.sessionSeconds++;
@@ -605,6 +666,44 @@ export class ExplorersApp {
     this.ui.append(wrap);
   }
 
+  // ------------------------------------------------------------------ embedding (AmNad and other host apps)
+
+  private startEmbed(): void {
+    let inFrame = false;
+    try {
+      inFrame = window.self !== window.top;
+    } catch {
+      inFrame = true;
+    }
+    const cfg = embedConfig(location.search, inFrame, document.referrer);
+    if (!cfg.enabled) return;
+    this.embed = new EmbedBridge(cfg, {
+      snapshot: () => {
+        const d = this.store.data;
+        return {
+          screen: this.screen,
+          language: d.settings.language,
+          stars: d.stars,
+          lettersFound: d.lettersFound.length,
+          rounds: Object.values(d.games).reduce((a, g) => a + g.rounds, 0),
+          playMinutes: Math.floor(d.playSeconds / 60),
+        };
+      },
+      setLanguage: (lang) => {
+        this.store.data.settings.language = lang;
+        this.store.save();
+        this.applySettings();
+        if (this.screen === 'boot') this.retitleBoot();
+      },
+      setMuted: (muted) => {
+        this.hostMuted = muted;
+        if (muted) this.voice.stop();
+        this.applySettings();
+      },
+    });
+    this.embed.ready();
+  }
+
   // ------------------------------------------------------------------ tests
 
   private exposeTestHooks(): void {
@@ -621,6 +720,7 @@ export class ExplorersApp {
         voice: { lastKeys: this.voice.lastKeys, speaking: this.voice.speaking, ...this.voice.stats },
         quality: this.host.quality,
         onBreak: this.onBreak,
+        embed: this.embed ? { active: this.embed.active, host: this.embed.config.hostOrigin } : null,
       }),
       hubPoint: (id: WorldId | 'buddy') => this.hub?.screenPoint(id) ?? null,
       integrity: () => this.offline.checkIntegrity(),

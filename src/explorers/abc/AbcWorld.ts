@@ -269,7 +269,7 @@ export class AbcWorld {
     // Professor Hoot: the owl teacher, with round glasses.
     const owl = buildCritter(scene, mats, 'owl', !low);
     const glassMat = mats.color('#2A1E3B', { emissive: 0.1 });
-    for (const side of [-1, 1]) {
+    for (const side of owl.model ? [] : [-1, 1]) {
       const ring = CreateTorus(`hootGlass${side}`, { diameter: 0.3, thickness: 0.035, tessellation: 18 }, scene);
       ring.material = glassMat;
       ring.parent = owl.head;
@@ -283,10 +283,12 @@ export class AbcWorld {
     hp.metadata = { actor: 'hoot' };
     // Bun-Bun: a white bunny with a flower behind one ear.
     const bunny = buildCritter(scene, mats, 'bunny', !low);
-    const fl = CreateSphere('bunFlower', { diameter: 0.22, segments: 8 }, scene);
-    fl.material = mats.color('#FF5D8F');
-    fl.parent = bunny.head;
-    fl.position.set(0.3, 0.62, -0.05);
+    if (!bunny.model) {
+      const fl = CreateSphere('bunFlower', { diameter: 0.22, segments: 8 }, scene);
+      fl.material = mats.color('#FF5D8F');
+      fl.parent = bunny.head;
+      fl.position.set(0.3, 0.62, -0.05);
+    }
     this.bun = this.actor(bunny, PICNIC_CENTRE.x + 0.4, 0.05, PICNIC_CENTRE.z + 2.4);
     this.bun.rig.root.scaling.setAll(1.3);
     const bp = pickProxy(scene, 'pickBun', 2.4, bunny.root, 1);

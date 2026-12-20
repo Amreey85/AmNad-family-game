@@ -8,7 +8,7 @@ import type { AudioManager } from '../../audio/AudioManager';
 import type { Language } from '../../core/types';
 import { LINES } from './lines';
 
-const RECORDED: Record<Language, boolean> = { en: true, ms: false };
+const RECORDED: Record<Language, boolean> = { en: true, ms: true };
 
 export class VoiceBank {
   private buffers = new Map<string, AudioBuffer | null>();

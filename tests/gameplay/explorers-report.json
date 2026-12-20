@@ -1,12 +1,12 @@
 {
-  "when": "2026-12-19T20:29:10.110Z",
-  "passed": 39,
+  "when": "2026-12-20T03:51:54.803Z",
+  "passed": 44,
   "failed": 0,
   "results": [
     {
       "name": "Install screen caches the full game package for offline play",
       "ok": true,
-      "detail": "124/124 files, version fd412c4b203f"
+      "detail": "244/244 files, version 3640537f92be"
     },
     {
       "name": "Progress is stored in IndexedDB",
@@ -16,7 +16,7 @@
     {
       "name": "Asset integrity check: every cached file matches its SHA-256 hash",
       "ok": true,
-      "detail": "124 files, missing 0, corrupt 0"
+      "detail": "244 files, missing 0, corrupt 0"
     },
     {
       "name": "Choosing a buddy saves it and opens the world map",
@@ -86,7 +86,7 @@
     {
       "name": "Correct answers build letter mastery",
       "ok": true,
-      "detail": "{\"K\":1,\"D\":1,\"V\":1,\"J\":1,\"F\":1}"
+      "detail": "{\"A\":1,\"X\":1,\"P\":1,\"V\":1,\"S\":1}"
     },
     {
       "name": "Bun-Bun's Picnic opens",
@@ -136,7 +136,7 @@
     {
       "name": "Parent area integrity check reports all files OK",
       "ok": true,
-      "detail": "All 124 files are present and correct."
+      "detail": "All 244 files are present and correct."
     },
     {
       "name": "Break reminder appears and pauses play",
@@ -145,6 +145,16 @@
     },
     {
       "name": "A grown-up can resume after the break through the gate",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Start screen offers English and Bahasa Malaysia",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Choosing Bahasa Malaysia on the start screen switches the game language",
       "ok": true,
       "detail": ""
     },
@@ -179,9 +189,9 @@
       "detail": ""
     },
     {
-      "name": "OFFLINE: narration plays from cached recordings (no fallback voice)",
+      "name": "OFFLINE: Bahasa Malaysia narration plays from cached recordings (no fallback voice)",
       "ok": true,
-      "detail": "clips 4, fallbacks 0"
+      "detail": "lang ms, clips 5, fallbacks 0"
     },
     {
       "name": "OFFLINE: Rescue Heroes City launches from the map",
@@ -190,6 +200,21 @@
     },
     {
       "name": "Rescue Heroes City has a way back to the world map",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "EMBED: game announces lew:ready to the host app (origin-locked)",
+      "ok": true,
+      "detail": "{\"type\":\"lew:ready\",\"protocol\":1,\"screen\":\"boot\",\"language\":\"ms\",\"stars\":5,\"lettersFound\":4,\"rounds\":2,\"playMinutes\":3}"
+    },
+    {
+      "name": "EMBED: host app can switch the language and gets the new state back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "EMBED: commands from any other origin are ignored",
       "ok": true,
       "detail": ""
     },

@@ -1,6 +1,8 @@
 /**
  * Every narration line, keyed by clip name. English lines have recorded
- * clips in public/voice/en; Bahasa Malaysia uses the device voice for now.
+ * clips in public/voice/en, Bahasa Malaysia in public/voice/ms (device voice
+ * is only a fallback). English letters and picture words are kept in BM mode
+ * ("A untuk apple. Epal!"), so children learn the alphabet bilingually.
  */
 import { LETTERS } from '../abc/letters';
 
@@ -84,7 +86,7 @@ for (const l of LETTERS) {
   EN[`phonic_${U}`] = `${U}! ${l.word}!`;
   MS[`letter_${U}`] = `${U}.`;
   MS[`word_${U}`] = `${MS_WORDS[l.word] ?? l.word}!`;
-  MS[`phonic_${U}`] = `${U}! ${l.word}! ${MS_WORDS[l.word] ?? ''}`;
+  MS[`phonic_${U}`] = `${U}! ${U} untuk ${l.word}. ${MS_WORDS[l.word] ?? l.word}!`;
 }
 
 export const LINES = { en: EN, ms: MS };

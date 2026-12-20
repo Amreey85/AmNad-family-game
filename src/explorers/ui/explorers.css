@@ -196,3 +196,36 @@
 @media (prefers-reduced-motion: reduce) {
   .lew-title .ltr, .play-btn, .boot-sky .cloud, .boot-logo .art { animation: none !important; }
 }
+
+/* Start-screen language choice: big, friendly, thumb-sized. */
+.lang-pick { display: flex; gap: clamp(8px, 2vmin, 16px); z-index: 1; margin-top: clamp(6px, 1.6vmin, 14px); flex-wrap: wrap; justify-content: center; }
+.lang-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 20px 8px 12px; border-radius: 999px; border: 0; background: rgba(255,255,255,0.78); color: #2A1E3B; font: 700 clamp(16px, 2.4vmin, 21px) 'Baloo 2', system-ui, sans-serif; box-shadow: 0 5px 0 rgba(42,30,59,0.14); cursor: pointer; transition: transform .15s ease, background .15s ease; }
+.lang-btn .flag { font-size: 1.7em; line-height: 1; }
+.lang-btn.on { background: #fff; box-shadow: 0 0 0 4px #FFD23F, 0 6px 0 rgba(42,30,59,0.18); transform: translateY(-2px) scale(1.04); }
+.lang-btn:active { transform: translateY(2px) scale(0.98); }
+
+/* ---- Phones, tablets and iPads, portrait and landscape ---- */
+/* The offline indicator sits top-centre so it never covers game buttons. */
+.lew-pill { top: calc(10px + var(--safe-t, 0px)); bottom: auto; }
+.game-card { width: min(clamp(120px, 22vmin, 200px), 27vw); border-radius: clamp(20px, 4vmin, 30px); }
+.game-dock { gap: clamp(10px, 3vmin, 34px); padding: 0 calc(8px + var(--safe-r, 0px)) 0 calc(8px + var(--safe-l, 0px)); }
+/* Narrow screens: dot only (label stays for screen readers). */
+@media (max-width: 620px), (max-height: 460px) {
+  .lew-pill { padding: 7px; }
+  .lew-pill .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* Short landscape phones: compress the start screen so nothing overlaps. */
+@media (max-height: 460px) {
+  .lew-screen { gap: 1.6vmin; }
+  .boot-logo .art { width: clamp(64px, 16vmin, 110px); }
+  .lew-title { font-size: clamp(26px, 8vmin, 48px); }
+  .play-btn { width: clamp(84px, 20vmin, 120px); height: clamp(84px, 20vmin, 120px); font-size: clamp(40px, 9vmin, 60px); }
+  .lang-btn { min-height: 48px; padding: 4px 16px 4px 10px; }
+  .buddy-card { width: clamp(120px, 30vmin, 180px); }
+  .letter-card { padding: 1vmin 2vmin; }
+}
+/* Upright phones: buddies stack two-and-one, letter card spans the bottom. */
+@media (max-width: 520px) and (orientation: portrait) {
+  .buddy-card { width: min(42vw, 200px); }
+  .letter-card { left: calc(12px + var(--safe-l, 0px)); right: calc(12px + var(--safe-r, 0px)); justify-content: center; }
+}

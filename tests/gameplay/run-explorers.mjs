@@ -242,6 +242,12 @@ try {
   await ctx.setOffline(true);
   await page.goto('about:blank');
   await page.goto(URL);
+  await page.waitForSelector('[data-testid=lang-pick-ms]', { timeout: 90000 });
+  check('Start screen offers English and Bahasa Malaysia', !!(await page.$('[data-testid=lang-pick-en]')));
+  await tapTestId('lang-pick-ms');
+  await waitFor(async () => (await st()).progress.settings.language === 'ms', 5000);
+  check('Choosing Bahasa Malaysia on the start screen switches the game language', (await st()).progress.settings.language === 'ms' && (await page.getAttribute('[data-testid=lang-pick-ms]', 'aria-checked')) === 'true');
+  await shot('10b-boot-bm');
   await bootAndPlay();
   await waitFor(async () => (await st()).screen === 'hub', 30000);
   s = await st();
@@ -258,7 +264,7 @@ try {
   await sleep(1500);
   s = await st();
   check('OFFLINE: new letters can still be collected', s.progress.lettersFound.includes('Q'));
-  check('OFFLINE: narration plays from cached recordings (no fallback voice)', s.voice.clips > clipsBefore && s.voice.fallbacks === 0, `clips ${s.voice.clips}, fallbacks ${s.voice.fallbacks}`);
+  check('OFFLINE: Bahasa Malaysia narration plays from cached recordings (no fallback voice)', s.progress.settings.language === 'ms' && s.voice.clips > clipsBefore && s.voice.fallbacks === 0, `lang ${s.progress.settings.language}, clips ${s.voice.clips}, fallbacks ${s.voice.fallbacks}`);
   await shot('12-offline-garden');
 
   // ---------- 7. OFFLINE: Rescue Heroes City (original platformer) still works
@@ -275,6 +281,24 @@ try {
   check('Rescue Heroes City has a way back to the world map', !!(await page.$('[data-testid=world-map]')));
   await shot('13-offline-rescue');
   await ctx.setOffline(false);
+
+  // ---------- 7. Embedding in a host app (AmNad): iframe + postMessage, origin-locked
+  const HOST = 'https://amnad.test';
+  const hostPage = await ctx.newPage();
+  hostPage.on('pageerror', (e) => errors.push('host: ' + e.message));
+  await hostPage.route(`${HOST}/**`, (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><body style="margin:0"><script>window.msgs=[];addEventListener('message',e=>{if(e.origin==='http://localhost:4175')msgs.push(e.data)});</script><iframe id="g" src="http://localhost:4175/?test=1&quality=low&embed=1&host=${encodeURIComponent(HOST)}" style="border:0;width:1024px;height:700px" allow="autoplay"></iframe></body>` }));
+  await hostPage.goto(`${HOST}/kids`);
+  const gotReady = await waitFor(async () => (await hostPage.evaluate(() => window.msgs.some((m) => m.type === 'lew:ready'))), 120000, 500);
+  const ready = await hostPage.evaluate(() => window.msgs.find((m) => m.type === 'lew:ready'));
+  check('EMBED: game announces lew:ready to the host app (origin-locked)', gotReady && ready.protocol === 1, JSON.stringify(ready));
+  await hostPage.evaluate(() => document.getElementById('g').contentWindow.postMessage({ type: 'lew:set-language', language: 'en' }, 'http://localhost:4175'));
+  const langOk = await waitFor(async () => (await hostPage.evaluate(() => window.msgs.some((m) => m.type === 'lew:state' && m.language === 'en'))), 10000);
+  check('EMBED: host app can switch the language and gets the new state back', langOk);
+  const frame = hostPage.frames().find((f) => f.url().includes('embed=1'));
+  await frame.evaluate(() => window.postMessage({ type: 'lew:set-language', language: 'ms' }, '*'));
+  await sleep(800);
+  check('EMBED: commands from any other origin are ignored', (await frame.evaluate(() => window.__LEW__.state().progress.settings.language)) === 'en');
+  await hostPage.close();
 } catch (e) {
   check('Test run completed without exceptions', false, e.message.split('\n')[0]);
   try {

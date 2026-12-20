@@ -16,6 +16,7 @@ import type { MaterialLibrary } from '../engine/materials';
 import { mergeColored } from '../engine/merge';
 import { createStarMesh } from '../engine/shapes';
 import type { HeroDef } from './heroes';
+import { buildModelRig, type ModelId } from './blenderRig';
 
 export interface Rig {
   root: TransformNode;
@@ -32,6 +33,8 @@ export interface Rig {
   earR: TransformNode;
   tail: TransformNode;
   meshes: Mesh[];
+  /** Set when the rig was built from a Blender model (see blenderRig.ts). */
+  model?: string;
 }
 
 const OUTLINE = new Color3(0.16, 0.13, 0.25);
@@ -118,6 +121,8 @@ function buildFace(b: Builder, head: TransformNode, opts: { eyeY: number; eyeX: 
 }
 
 export function buildHero(scene: Scene, mats: MaterialLibrary, def: HeroDef, outline: boolean): Rig {
+  const model = buildModelRig(scene, mats, def.id as ModelId, outline);
+  if (model) return model;
   const b = new Builder(scene, mats, `hero_${def.id}`);
   const root = b.node('root', null);
   const visual = b.node('visual', root);
@@ -228,6 +233,9 @@ export type CritterKind = 'kitten' | 'mamaCat' | 'duck' | 'bunny' | 'owl';
 
 /** Friendly supporting animals. Same rig shape as heroes so one animator can drive them. */
 export function buildCritter(scene: Scene, mats: MaterialLibrary, kind: CritterKind, outline: boolean): Rig {
+  const modelId = ({ owl: 'hoot', bunny: 'bunbun', duck: 'dottie' } as Partial<Record<CritterKind, ModelId>>)[kind];
+  const model = modelId ? buildModelRig(scene, mats, modelId, outline, 0.85) : null;
+  if (model) return model;
   const b = new Builder(scene, mats, `critter_${kind}_${Math.random().toString(36).slice(2, 6)}`);
   const root = b.node('root', null);
   const visual = b.node('visual', root);

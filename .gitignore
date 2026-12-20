@@ -5,3 +5,4 @@ dist
 test-results
 tests/gameplay/screenshots/*.png
 !tests/gameplay/screenshots/.gitkeep
+build/blender-out

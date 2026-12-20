@@ -8,6 +8,7 @@ import { App } from './core/App';
 import { EngineHost } from './engine/EngineHost';
 import { ExplorersApp } from './explorers/ExplorersApp';
 import { t } from './localization/i18n';
+import { preloadModels } from './characters/blenderRig';
 
 const root = document.getElementById('app')!;
 const params = new URLSearchParams(location.search);
@@ -19,6 +20,11 @@ if (!EngineHost.isSupported()) {
   el.innerHTML = `<div><h2>${t('error.webgl')}</h2></div>`;
   root.append(el);
 } else {
+  // Blender-made characters: fetch them first (cached offline); never block for long.
+  void Promise.race([preloadModels(), new Promise((r) => setTimeout(r, 8000))]).then(start);
+}
+
+function start(): void {
   try {
     // Rescue Heroes City is the original Sheriff Labrador platformer.
     if (params.get('world') === 'rescue') {

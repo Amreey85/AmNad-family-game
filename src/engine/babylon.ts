@@ -9,6 +9,7 @@ export { Vector3, Matrix, Quaternion } from '@babylonjs/core/Maths/math.vector';
 export { Color3, Color4 } from '@babylonjs/core/Maths/math.color';
 export { Viewport } from '@babylonjs/core/Maths/math.viewport';
 export { TargetCamera } from '@babylonjs/core/Cameras/targetCamera';
+export { Camera } from '@babylonjs/core/Cameras/camera';
 export { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight';
 export { DirectionalLight } from '@babylonjs/core/Lights/directionalLight';
 export { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator';
