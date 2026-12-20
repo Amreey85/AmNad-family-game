@@ -36,7 +36,8 @@ import { buildRound, LETTERS, letterInfo, rng, starsForRound, voiceKeys, type Ch
 import { drawPicture } from './pictures';
 import type { GameId } from '../store/progress';
 
-export type AbcMode = 'menu' | GameId;
+export type AbcGame = 'garden' | 'hunt' | 'picnic';
+export type AbcMode = 'menu' | AbcGame;
 
 export interface AbcHost {
   say(keys: string | string[], gap?: number): Promise<void>;
@@ -237,7 +238,7 @@ export class AbcWorld {
       this.butterflies.push({ node, phase: i * 1.3, r: 2 + i * 0.6, c: new Vector3(-16 + i * 8, 1.4, -1 + (i % 2) * 6) });
     }
     // Tappable station markers (big invisible targets) for the menu view.
-    const stations: [GameId, Vector3, number][] = [
+    const stations: [AbcGame, Vector3, number][] = [
       ['garden', GARDEN_CENTRE.add(new Vector3(0, 1, 1.5)), 9],
       ['hunt', HUNT_CENTRE.add(new Vector3(0, 3, 0)), 9],
       ['picnic', PICNIC_CENTRE.add(new Vector3(0, 1, 1)), 7],
@@ -382,7 +383,8 @@ export class AbcWorld {
     await this.ctx.say(firstVisit ? ['abc_intro', 'abc_menu'] : ['abc_menu'], 0.3);
   }
 
-  setMode(mode: AbcMode): void {
+  setMode(mode: AbcMode | string): void {
+    if (mode !== 'menu' && mode !== 'garden' && mode !== 'hunt' && mode !== 'picnic') return;
     this.roundToken++;
     this.busy = false;
     this.mode = mode;
@@ -402,6 +404,7 @@ export class AbcWorld {
   }
 
   async startGame(game: GameId): Promise<void> {
+    if (game !== 'garden' && game !== 'hunt' && game !== 'picnic') return;
     this.setMode(game);
     const token = this.roundToken;
     await new Promise((r) => setTimeout(r, 1000));
@@ -635,7 +638,7 @@ export class AbcWorld {
     }
   }
 
-  private async finishRound(game: GameId): Promise<void> {
+  private async finishRound(game: AbcGame): Promise<void> {
     const stars = starsForRound(this.firstTry, this.round.length);
     this.ctx.sfx('celebrate');
     this.stage.particles.confetti(SHOTS[game].target.add(new Vector3(0, 1.5, -1)));

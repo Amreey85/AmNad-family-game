@@ -55,6 +55,32 @@ export class VoiceBank {
     return p;
   }
 
+  private effects = new Map<string, Promise<AudioBuffer | null>>();
+
+  /** Play a recorded sound effect (e.g. an animal call) on the effects bus. Resolves when it ends. */
+  async playEffect(url: string): Promise<void> {
+    const ctx = this.audio.context;
+    const out = this.audio.sfxOutput;
+    if (!ctx || !out) return;
+    let p = this.effects.get(url);
+    if (!p) {
+      p = fetch(url)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+        .then((b) => ctx.decodeAudioData(b))
+        .catch(() => null);
+      this.effects.set(url, p);
+    }
+    const buf = await p;
+    if (!buf) return;
+    await new Promise<void>((resolve) => {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(out);
+      src.onended = () => resolve();
+      src.start();
+    });
+  }
+
   /** Warm the cache for lines that will be needed soon. */
   preload(keys: string[]): void {
     if (!this.audio.context) return;

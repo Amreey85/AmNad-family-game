@@ -120,7 +120,7 @@ export class ParentArea {
 
   private renderProgress(): void {
     const p = this.host.store.data;
-    const rounds = p.games.hunt.rounds + p.games.picnic.rounds;
+    const rounds = Object.values(p.games).reduce((n, g) => n + g.rounds, 0);
     const weakest = [...LETTERS].sort((a, b) => (p.mastery[a.upper] ?? 0) - (p.mastery[b.upper] ?? 0)).slice(0, 6).map((l) => l.upper);
     this.body.append(
       h('div', { class: 'stat-grid' },

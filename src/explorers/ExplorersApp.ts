@@ -4,13 +4,13 @@
  * screen, buddy picker, world map and worlds. Children navigate by pictures
  * and voice; grown-up controls sit behind the parental gate.
  */
-import { AudioManager, type Sfx } from '../audio/AudioManager';
+import { AudioManager, type Sfx, type Song } from '../audio/AudioManager';
 import { HEROES, HERO_ORDER } from '../characters/heroes';
 import type { HeroId, Language } from '../core/types';
 import { EngineHost } from '../engine/EngineHost';
 import { setLanguage, t } from '../localization/i18n';
 import { clear, h, icon } from '../ui/dom';
-import { AbcWorld, type AbcMode } from './abc/AbcWorld';
+import { AbcWorld } from './abc/AbcWorld';
 import { LETTERS, letterInfo, voiceKeys } from './abc/letters';
 import { PRAISE_KEYS } from './audio/lines';
 import { VoiceBank } from './audio/VoiceBank';
@@ -18,13 +18,60 @@ import { EmbedBridge, embedConfig } from './embed/EmbedBridge';
 import { HubScene } from './hub/HubScene';
 import { OfflineManager } from './offline/OfflineManager';
 import { ProgressStore } from './store/ProgressStore';
-import { awardBadges, BADGES, type GameId } from './store/progress';
-import { canvasArt, paintGarden, paintHunt, paintPicnic, pictureCanvas } from './ui/art';
+import { awardBadges, BADGES, SAFARI_ANIMALS, type GameId } from './store/progress';
+import { LaneWorld } from './lane/LaneWorld';
+import { NumberWorld } from './numbers/NumberWorld';
+import { SafariWorld } from './safari/SafariWorld';
+import type { WorldHost, WorldScene } from './worlds/BaseWorld';
+import { animalCanvas, canvasArt, paintBubbles, paintCount, paintGarden, paintHello, paintHide, paintHunt, paintLane, paintPicnic, paintShapes, paintSounds, pictureCanvas, type Painter } from './ui/art';
 import { ParentArea } from './ui/ParentArea';
-import { badgeName, setUiLanguage, tx } from './ui/text';
+import { badgeName, gameName, setUiLanguage, tx, worldName } from './ui/text';
 import { worldDef, type WorldId } from './worlds/registry';
 
-type Screen = 'boot' | 'buddy' | 'hub' | 'abc' | 'leaving';
+/** Worlds that run as 3D scenes inside this app (Letter Lane is reached from ABC Adventure). */
+type PlayId = 'abc' | 'numbers' | 'safari' | 'lane';
+type Screen = 'boot' | 'buddy' | 'hub' | 'leaving' | PlayId;
+const PLAY_IDS: PlayId[] = ['abc', 'numbers', 'safari', 'lane'];
+
+interface PlayDef {
+  song: Song;
+  menuLine: string;
+  colour: string;
+  games: [GameId, Painter, string][];
+  preload: string[];
+}
+
+const PLAY: Record<PlayId, PlayDef> = {
+  abc: {
+    song: 'abc',
+    menuLine: 'abc_menu',
+    colour: '#FF5D73',
+    games: [['garden', paintGarden, '#FF5D73'], ['hunt', paintHunt, '#3A86FF'], ['picnic', paintPicnic, '#2EC27E'], ['lane', paintLane, '#FF9F1C']],
+    preload: ['abc_intro', 'abc_menu', 'garden_intro', 'hunt_intro', 'feed_intro', 'hunt_prompt', 'feed_prompt', 'try_again'],
+  },
+  numbers: {
+    song: 'numbers',
+    menuLine: 'numbers_menu',
+    colour: '#9B5DE5',
+    games: [['count', paintCount, '#FF7EB6'], ['shapes', paintShapes, '#FFC233'], ['pop', paintBubbles, '#3A86FF']],
+    preload: ['numbers_intro', 'numbers_menu', 'count_intro', 'shapes_intro', 'pop_intro', 'pop_prompt', 'momo_yum', 'try_again', 'num_1', 'num_2', 'num_3', 'num_4', 'num_5'],
+  },
+  safari: {
+    song: 'safari',
+    menuLine: 'safari_menu',
+    colour: '#FF9F1C',
+    games: [['hello', paintHello, '#FF9F1C'], ['sounds', paintSounds, '#2EC27E'], ['hide', paintHide, '#9B5DE5']],
+    preload: ['safari_intro', 'safari_menu', 'hello_intro', 'sounds_intro', 'sounds_prompt', 'hide_intro', 'hide_prompt', 'peek_found', 'animal_new', 'try_again'],
+  },
+  lane: {
+    song: 'lane',
+    menuLine: 'lane_prompt',
+    colour: '#FF9F1C',
+    games: [],
+    preload: ['lane_intro', 'lane_hint', 'lane_prompt', 'lane_miss', 'try_again'],
+  },
+};
+const isPlay = (s: string): s is PlayId => (PLAY_IDS as string[]).includes(s);
 
 export class ExplorersApp {
   readonly audio = new AudioManager();
@@ -39,7 +86,7 @@ export class ExplorersApp {
   private pill: HTMLElement;
   private parent: ParentArea;
   private hub: HubScene | null = null;
-  private abc: AbcWorld | null = null;
+  private worlds: Partial<Record<PlayId, WorldScene>> = {};
   private screen: Screen = 'boot';
   private portraits: Partial<Record<HeroId, string>> = {};
   private sessionSeconds = 0;
@@ -86,13 +133,15 @@ export class ExplorersApp {
     this.hub.enabled = false;
     this.hub.onPick = (id) => this.pickWorld(id);
     this.host.engine.runRenderLoop(() => {
-      if (this.screen === 'abc' && this.abc) this.abc.render();
+      const w = this.active;
+      if (w) w.render();
       else this.hub?.render();
       this.host.sampleFps();
     });
     this.portraits = await this.hub.portraits();
     this.voice.onSpeaking = (on) => {
-      if (this.abc) this.abc.speaking = on;
+      const w = this.active;
+      if (w) w.speaking = on;
     };
     const unlock = () => this.audio.unlock();
     window.addEventListener('pointerdown', unlock, { capture: true });
@@ -225,7 +274,7 @@ export class ExplorersApp {
     this.document();
     this.renderPill();
     if (this.screen === 'hub') this.hubHud();
-    if (this.screen === 'abc' && this.abc) this.abcHud(this.abc.mode);
+    if (this.active) this.worldHud(this.active.mode);
   }
 
   private document(): void {
@@ -235,9 +284,10 @@ export class ExplorersApp {
 
   private async resetProgress(): Promise<void> {
     await this.store.reset();
-    this.abc?.dispose();
-    this.abc = null;
-    if (this.screen === 'abc') this.toHub(false);
+    const wasIn = isPlay(this.screen);
+    Object.values(this.worlds).forEach((w) => w?.dispose());
+    this.worlds = {};
+    if (wasIn) this.toHub(false);
   }
 
   private sfx(s: Sfx): void {
@@ -251,7 +301,7 @@ export class ExplorersApp {
 
   private tick(): void {
     this.embed?.sync();
-    if (document.hidden || this.onBreak || (this.screen !== 'hub' && this.screen !== 'abc')) return;
+    if (document.hidden || this.onBreak || (this.screen !== 'hub' && !isPlay(this.screen))) return;
     this.store.data.playSeconds++;
     this.sessionSeconds++;
     if (this.store.data.playSeconds % 15 === 0) this.store.save();
@@ -308,7 +358,7 @@ export class ExplorersApp {
         this.store.data.buddy = id;
         this.store.save();
         this.hub?.setBuddy(id);
-        this.abc?.setBuddy(id);
+        Object.values(this.worlds).forEach((w) => w?.setBuddy(id));
         this.hub?.cheerBuddy();
         wrap.remove();
         this.setInteractive(true);
@@ -337,7 +387,7 @@ export class ExplorersApp {
     this.screen = 'hub';
     this.voice.stop();
     clear(this.layer);
-    if (this.abc) this.abc.enabled = false;
+    Object.values(this.worlds).forEach((w) => w && (w.enabled = false));
     if (this.hub) {
       this.hub.enabled = true;
       this.hub.reset();
@@ -383,7 +433,10 @@ export class ExplorersApp {
 
   private setInteractive(on: boolean): void {
     if (this.hub) this.hub.enabled = on && this.screen === 'hub';
-    if (this.abc) this.abc.enabled = on && this.screen === 'abc';
+    for (const id of PLAY_IDS) {
+      const w = this.worlds[id];
+      if (w) w.enabled = on && this.screen === id;
+    }
   }
 
   private async pickWorld(id: WorldId | 'buddy'): Promise<void> {
@@ -416,7 +469,7 @@ export class ExplorersApp {
     await this.hub?.flyTo(id);
     this.transition(true);
     await new Promise((r) => setTimeout(r, 350));
-    this.enterAbc();
+    if (isPlay(id)) this.enterWorld(id);
   }
 
   private transition(on: boolean): void {
@@ -428,79 +481,138 @@ export class ExplorersApp {
     t.classList.toggle('on', on);
   }
 
-  // ------------------------------------------------------------------ ABC world
+  // ------------------------------------------------------------------ worlds
 
-  private enterAbc(): void {
-    const first = !this.abc && (this.store.data.worldVisits.abc ?? 0) <= 1;
-    if (!this.abc) {
-      this.abc = new AbcWorld(this.host, {
-        say: (k, g) => this.say(k, g),
-        sfx: (s) => this.sfx(s),
-        praise: () => this.say(PRAISE_KEYS[this.praiseIdx++ % PRAISE_KEYS.length]),
-        letterFound: (l) => this.letterFound(l),
-        isFound: (l) => this.store.data.lettersFound.includes(l),
-        correct: (l) => {
-          this.store.data.mastery[l] = (this.store.data.mastery[l] ?? 0) + 1;
-          this.store.save();
-        },
-        roundsDone: (g) => this.store.data.games[g].rounds,
-        mastery: () => this.store.data.mastery,
-        roundDone: (g, s) => this.roundDone(g, s),
-        showLetterCard: (l) => this.letterCard(l),
-        onModeChange: (m) => this.abcHud(m),
-      }, this.store.data.buddy);
-      this.voice.preload(['abc_intro', 'abc_menu', 'garden_intro', 'hunt_intro', 'feed_intro', 'hunt_prompt', 'feed_prompt', 'try_again', ...PRAISE_KEYS]);
-    }
-    this.screen = 'abc';
-    this.abc.enabled = true;
-    if (this.hub) this.hub.enabled = false;
-    this.audio.playMusic('abc');
-    setTimeout(() => this.transition(false), 250);
-    void this.abc.enter(first);
+  private get active(): WorldScene | null {
+    return isPlay(this.screen) ? this.worlds[this.screen] ?? null : null;
   }
 
-  private abcHud(mode: AbcMode): void {
-    if (this.screen !== 'abc') return;
+  private worldHost(): WorldHost {
+    return {
+      say: (k, g) => this.say(k, g),
+      sfx: (s) => this.sfx(s),
+      praise: () => this.say(PRAISE_KEYS[this.praiseIdx++ % PRAISE_KEYS.length]),
+      roundsDone: (g) => this.store.data.games[g].rounds,
+      roundDone: (g, s) => this.roundDone(g, s),
+      onModeChange: (m) => this.worldHud(m),
+      bigNumber: (n, c) => this.bigNumber(n, c),
+      animalMet: (id) => this.animalMet(id),
+      hasMet: (id) => this.store.data.animalsMet.includes(id),
+      effect: (url) => (this.onBreak ? Promise.resolve() : this.voice.playEffect(url)),
+    };
+  }
+
+  private createWorld(id: PlayId): WorldScene {
+    const buddy = this.store.data.buddy;
+    if (id === 'numbers') return new NumberWorld(this.host, this.worldHost(), buddy);
+    if (id === 'safari') return new SafariWorld(this.host, this.worldHost(), buddy);
+    if (id === 'lane') return new LaneWorld(this.host, this.worldHost(), buddy);
+    return new AbcWorld(this.host, {
+      ...this.worldHost(),
+      letterFound: (l) => this.letterFound(l),
+      isFound: (l) => this.store.data.lettersFound.includes(l),
+      correct: (l) => {
+        this.store.data.mastery[l] = (this.store.data.mastery[l] ?? 0) + 1;
+        this.store.save();
+      },
+      mastery: () => this.store.data.mastery,
+      showLetterCard: (l) => this.letterCard(l),
+      onModeChange: (m) => this.worldHud(m),
+    }, buddy);
+  }
+
+  /** Enter a playable world (creating its scene on first visit). */
+  private enterWorld(id: PlayId): void {
+    const visits = this.store.data.worldVisits[id] ?? 0;
+    const first = !this.worlds[id] && visits <= 1;
+    let w = this.worlds[id];
+    if (!w) {
+      w = this.createWorld(id);
+      this.worlds[id] = w;
+      this.voice.preload([...PLAY[id].preload, ...PRAISE_KEYS]);
+    }
+    this.screen = id;
+    this.setInteractive(true);
+    if (this.hub) this.hub.enabled = false;
+    this.audio.playMusic(PLAY[id].song);
+    setTimeout(() => this.transition(false), 250);
+    if (id !== 'lane') this.titleCard(id);
+    void w.enter(first);
+  }
+
+  /** Letter Lane is a game of ABC Adventure that runs in its own scene. */
+  private switchWorld(id: PlayId): void {
+    this.voice.stop();
+    clear(this.layer);
+    clear(this.hudEl);
+    this.transition(true);
+    const from = this.active;
+    if (from) from.enabled = false;
+    setTimeout(() => {
+      if (id === 'lane') {
+        this.store.data.worldVisits.lane = (this.store.data.worldVisits.lane ?? 0) + 1;
+        this.store.save();
+        this.enterWorld('lane');
+        return;
+      }
+      if (from) from.setMode('menu');
+      this.screen = id;
+      this.setInteractive(true);
+      this.audio.playMusic(PLAY[id].song);
+      const w = this.worlds[id];
+      if (w) {
+        w.setMode('menu');
+        this.worldHud('menu');
+      } else this.enterWorld(id);
+      setTimeout(() => this.transition(false), 200);
+      void this.say('choose_game');
+    }, 380);
+  }
+
+  private backToGames(): void {
+    this.voice.stop();
+    if (this.screen === 'lane') return this.switchWorld('abc');
+    this.active?.setMode('menu');
+    void this.say('choose_game');
+  }
+
+  private worldHud(mode: string): void {
+    const id = this.screen;
+    if (!isPlay(id)) return;
     clear(this.hudEl);
     clear(this.layer);
     const home = h('button', { class: 'icon-btn big-round home', 'aria-label': 'Home', 'data-testid': 'home' }, icon('home'));
     home.addEventListener('click', () => {
       this.sfx('button');
-      this.leaveAbc();
+      this.leaveWorld();
     });
     const ear = h('button', { class: 'icon-btn big-round ear', 'aria-label': 'Say it again', 'data-testid': 'repeat' }, icon('sound'));
     ear.addEventListener('click', () => {
       this.sfx('button');
-      this.abc?.repeatPrompt();
+      this.active?.repeatPrompt();
     });
     const left = h('div', { class: 'hud-left' }, home);
     if (mode !== 'menu') {
       const back = h('button', { class: 'icon-btn big-round back', 'aria-label': 'Games', 'data-testid': 'games' }, icon('left'));
       back.addEventListener('click', () => {
         this.sfx('button');
-        this.voice.stop();
-        this.abc?.setMode('menu');
-        void this.say('choose_game');
+        this.backToGames();
       });
       left.append(back);
     }
     const stars = h('div', { class: 'star-pill', 'data-testid': 'stars' }, icon('star'), String(this.store.data.stars));
     this.hudEl.append(h('div', { class: 'hud-top' }, left, h('div', { class: 'hud-right' }, stars, ear, this.parentButton())));
-    if (mode === 'menu') {
-      const games: [GameId, (c: CanvasRenderingContext2D, s: number) => void, string][] = [
-        ['garden', paintGarden, '#FF5D73'],
-        ['hunt', paintHunt, '#3A86FF'],
-        ['picnic', paintPicnic, '#2EC27E'],
-      ];
-      const dock = h('div', { class: 'game-dock' }, ...games.map(([id, paint, colour]) => {
-        const b = h('button', { class: 'game-card', style: `--c:${colour}`, 'aria-label': tx(id), 'data-testid': `game-${id}` }, canvasArt(paint, 180));
-        const rec = this.store.data.games[id];
-        if (rec.rounds > 0 || (id === 'garden' && this.store.data.lettersFound.length)) {
-          b.append(h('span', { class: 'mini-stars' }, icon('star'), String(id === 'garden' ? this.store.data.lettersFound.length : rec.stars)));
-        }
+    const games = PLAY[id].games;
+    if (mode === 'menu' && games.length) {
+      const dock = h('div', { class: `game-dock n${games.length}`, 'data-testid': 'game-dock' }, ...games.map(([gid, paint, colour]) => {
+        const b = h('button', { class: 'game-card', style: `--c:${colour}`, 'aria-label': gameName(gid), 'data-testid': `game-${gid}` }, canvasArt(paint, 180));
+        const rec = this.store.data.games[gid];
+        const count = gid === 'garden' ? this.store.data.lettersFound.length : gid === 'hello' ? this.store.data.animalsMet.length : rec.stars;
+        if (count > 0) b.append(h('span', { class: 'mini-stars' }, icon(gid === 'hello' ? 'paw' : 'star'), String(count)));
         b.addEventListener('click', () => {
           this.sfx('whoosh');
-          void this.abc?.startGame(id);
+          if (gid === 'lane') this.switchWorld('lane');
+          else void this.active?.startGame(gid);
         });
         return b;
       }));
@@ -508,17 +620,57 @@ export class ExplorersApp {
     }
   }
 
-  private leaveAbc(): void {
+  private leaveWorld(): void {
     this.voice.stop();
     this.transition(true);
     setTimeout(() => {
-      if (this.abc) {
-        this.abc.enabled = false;
-        this.abc.setMode('menu');
+      for (const w of Object.values(this.worlds)) {
+        if (!w) continue;
+        w.enabled = false;
+        w.setMode('menu');
       }
       this.toHub(false);
       setTimeout(() => this.transition(false), 200);
     }, 380);
+  }
+
+  // ------------------------------------------------------------------ motion graphics
+
+  /** Animated world title card: bouncing letters over a turning sunburst. */
+  private titleCard(id: PlayId): void {
+    if (id === 'lane') return;
+    this.ui.querySelector('.world-title')?.remove();
+    const name = worldName(id);
+    const letters = [...name].map((ch, i) => h('span', { class: ch === ' ' ? 'sp' : 'ch', style: `--i:${i}` }, ch === ' ' ? '\u00a0' : ch));
+    const card = h('div', { class: 'world-title', style: `--c:${PLAY[id].colour}`, 'data-testid': 'world-title', 'aria-hidden': 'true' },
+      h('div', { class: 'burst' }),
+      h('div', { class: 'ribbon' }, ...letters),
+    );
+    this.ui.append(card);
+    window.setTimeout(() => card.classList.add('out'), 2600);
+    window.setTimeout(() => card.remove(), 3200);
+  }
+
+  /** Big counted number with a ring burst and the same number of dots. */
+  private bigNumber(n: number, colour = '#FF7EB6'): void {
+    this.ui.querySelectorAll('.big-num').forEach((e) => e.remove());
+    const dots = n <= 10 ? h('div', { class: 'dots' }, ...Array.from({ length: n }, (_, i) => h('i', { style: `--i:${i}` }))) : null;
+    const el = h('div', { class: 'big-num', style: `--c:${colour}`, 'data-testid': 'big-num', 'aria-hidden': 'true' },
+      h('span', { class: 'ring' }),
+      h('b', {}, String(n)),
+      dots,
+    );
+    this.ui.append(el);
+    window.setTimeout(() => el.remove(), 1300);
+  }
+
+  private animalMet(id: string): boolean {
+    const p = this.store.data;
+    if (p.animalsMet.includes(id) || !SAFARI_ANIMALS.includes(id)) return false;
+    p.animalsMet.push(id);
+    this.checkBadges();
+    this.store.save();
+    return true;
   }
 
   private letterFound(l: string): boolean {
@@ -589,16 +741,15 @@ export class ExplorersApp {
     again.addEventListener('click', () => {
       this.sfx('button');
       wrap.remove();
-      void this.abc?.startGame(game);
+      void this.active?.startGame(game);
     });
     const menu = h('button', { class: 'btn primary big', 'aria-label': 'Games', 'data-testid': 'more-games' }, icon('star'), icon('play'));
     menu.addEventListener('click', () => {
       this.sfx('button');
       wrap.remove();
-      this.abc?.setMode('menu');
-      void this.say('choose_game');
+      this.backToGames();
     });
-    wrap.append(row, h('div', { class: 'menu-row' }, again, menu));
+    wrap.append(h('div', { class: 'complete-burst', 'aria-hidden': 'true' }), row, h('div', { class: 'menu-row' }, again, menu));
     setTimeout(() => {
       this.layer.append(wrap);
       [0, 1, 2].forEach((i) => i < stars && setTimeout(() => this.sfx('star'), 300 + i * 350));
@@ -630,9 +781,19 @@ export class ExplorersApp {
       });
       return cell;
     }));
+    const animals = h('div', { class: 'animal-shelf', 'data-testid': 'animal-shelf' }, ...SAFARI_ANIMALS.map((id) => {
+      const met = p.animalsMet.includes(id);
+      const cell = h('button', { class: `sticker animal ${met ? 'found' : ''}`, 'data-testid': `animal-sticker-${id}`, 'aria-label': met ? id : '?' },
+        met ? animalCanvas(id, 96) : h('span', { class: 'q' }, '?'));
+      cell.addEventListener('click', () => {
+        this.sfx(met ? 'pop' : 'soft');
+        if (met) void this.say(`animal_${id}`);
+      });
+      return cell;
+    }));
     const badges = h('div', { class: 'badge-shelf' }, ...BADGES.map((b) => h('span', { class: `shelf-badge ${p.badges.includes(b.id) ? 'on' : ''}`, title: badgeName(b.id) }, icon(p.badges.includes(b.id) ? 'medal' : 'lock'))));
     const close = h('button', { class: 'icon-btn close', 'aria-label': tx('close'), 'data-testid': 'stickers-close' }, icon('close'));
-    const wrap = h('div', { class: 'lew-screen book', 'data-screen': 'stickers' }, h('div', { class: 'book-panel' }, close, h('div', { class: 'book-head' }, icon('star'), h('b', {}, `${p.lettersFound.length} / 26`)), grid, badges));
+    const wrap = h('div', { class: 'lew-screen book', 'data-screen': 'stickers' }, h('div', { class: 'book-panel' }, close, h('div', { class: 'book-head' }, icon('star'), h('b', {}, `${p.lettersFound.length} / 26`)), grid, animals, badges));
     close.addEventListener('click', () => {
       this.sfx('button');
       wrap.remove();
@@ -660,7 +821,7 @@ export class ExplorersApp {
         this.sessionSeconds = 0;
         wrap.remove();
         this.setInteractive(true);
-        this.audio.playMusic(this.screen === 'abc' ? 'abc' : 'world');
+        this.audio.playMusic(isPlay(this.screen) ? PLAY[this.screen].song : 'world');
       });
     });
     this.ui.append(wrap);
@@ -712,8 +873,10 @@ export class ExplorersApp {
     (window as unknown as Record<string, unknown>).__LEW__ = {
       state: () => ({
         screen: this.screen,
-        abc: this.abc?.debug() ?? null,
-        abcMoving: this.abc?.cameraMoving ?? false,
+        abc: this.worlds.abc?.debug() ?? null,
+        abcMoving: this.worlds.abc?.cameraMoving ?? false,
+        world: this.active?.debug() ?? null,
+        worldMoving: this.active?.cameraMoving ?? false,
         progress: this.store.data,
         backend: this.store.backend,
         offline: { state: this.offline.state, online: this.offline.online, version: this.offline.version, progress: this.offline.progress },

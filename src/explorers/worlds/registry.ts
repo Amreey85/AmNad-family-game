@@ -16,8 +16,8 @@ export interface WorldDef {
 
 export const WORLDS: WorldDef[] = [
   { id: 'abc', name: { en: 'ABC Adventure', ms: 'Pengembaraan ABC' }, colour: '#FF5D73', status: 'play', areas: ['Letters', 'Phonics', 'Vocabulary', 'Listening'] },
-  { id: 'numbers', name: { en: 'Number Kingdom', ms: 'Kerajaan Nombor' }, colour: '#9B5DE5', status: 'soon', areas: ['Counting 1-20', 'Shapes', 'Colours'] },
-  { id: 'safari', name: { en: 'Animal Safari', ms: 'Safari Haiwan' }, colour: '#FF9F1C', status: 'soon', areas: ['Animals', 'Animal sounds', 'Nature'] },
+  { id: 'numbers', name: { en: 'Number Kingdom', ms: 'Kerajaan Nombor' }, colour: '#9B5DE5', status: 'play', areas: ['Counting 1-20', 'Shapes', 'Colours'] },
+  { id: 'safari', name: { en: 'Animal Safari', ms: 'Safari Haiwan' }, colour: '#FF9F1C', status: 'play', areas: ['Animals', 'Animal sounds', 'Nature'] },
   { id: 'rescue', name: { en: 'Rescue Heroes City', ms: 'Bandar Wira Penyelamat' }, colour: '#3A86FF', status: 'play', areas: ['Helping others', 'Movement', 'Kindness'] },
   { id: 'ocean', name: { en: 'Ocean Discovery', ms: 'Penemuan Lautan' }, colour: '#06B6D4', status: 'soon', areas: ['Sea animals', 'Weather', 'Nature'] },
   { id: 'town', name: { en: 'Little Town', ms: 'Pekan Kecil' }, colour: '#2EC27E', status: 'soon', areas: ['Community helpers', 'Road safety', 'Life skills'] },

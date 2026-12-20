@@ -28,7 +28,7 @@ export type Sfx =
   | 'hoot'
   | 'munch';
 
-export type Song = 'menu' | 'town' | 'victory' | 'world' | 'abc';
+export type Song = 'menu' | 'town' | 'victory' | 'world' | 'abc' | 'numbers' | 'safari' | 'lane';
 
 interface SongDef {
   bpm: number;
@@ -64,6 +64,30 @@ const SONGS: Record<Song, SongDef> = {
     melody:
       'C5 C5 G5 G5 A5 A5 G5 - F5 F5 E5 E5 D5 D5 C5 - G5 G5 F5 F5 E5 E5 D5 - G5 G5 F5 F5 E5 E5 D5 - ',
     chords: ['C', 'F', 'C', 'G', 'C', 'G', 'C', 'G'],
+  },
+  // Number Kingdom: a bouncy counting march that climbs like a number line.
+  numbers: {
+    bpm: 112,
+    melody:
+      'C5 D5 E5 F5 G5 - G5 - A5 G5 F5 E5 D5 - - . E5 F5 G5 A5 B5 - B5 - C6 B5 A5 G5 C6 - - . ' +
+      'G5 - E5 - F5 - D5 - E5 C5 D5 E5 C5 - - . A5 - F5 - G5 - E5 - D5 E5 F5 D5 C5 - - . ',
+    chords: ['C', 'C', 'F', 'G', 'C', 'F', 'G', 'C', 'C', 'Dm', 'C', 'C', 'F', 'C', 'G', 'C'],
+  },
+  // Animal Safari: a sunny, swaying tune with a little call-and-answer.
+  safari: {
+    bpm: 98,
+    swing: 0.18,
+    melody:
+      'G4 - C5 - D5 E5 - . G5 - E5 - D5 C5 - . A4 - C5 - D5 E5 - . D5 - C5 - A4 G4 - . ' +
+      'C5 C5 E5 - G5 - A5 G5 E5 - D5 - C5 - - . F5 - E5 D5 C5 - A4 - G4 C5 D5 E5 C5 - - . ',
+    chords: ['C', 'C', 'Am', 'G', 'C', 'Am', 'F', 'C', 'C', 'C', 'F', 'G', 'F', 'Am', 'G', 'C'],
+  },
+  // Letter Lane: a quick, happy running beat.
+  lane: {
+    bpm: 126,
+    melody:
+      'E5 G5 C6 G5 E5 G5 C6 - D5 F5 A5 F5 D5 F5 A5 - E5 G5 C6 G5 A5 G5 E5 - D5 E5 F5 D5 C5 - - . ',
+    chords: ['C', 'Dm', 'C', 'G', 'C', 'Dm', 'F', 'C'],
   },
   victory: {
     bpm: 132,
@@ -134,6 +158,11 @@ export class AudioManager {
   /** The shared audio context (null until the first user gesture). */
   get context(): AudioContext | null {
     return this.ctx;
+  }
+
+  /** Destination for recorded sound effects such as animal calls (follows the effects volume). */
+  get sfxOutput(): GainNode | null {
+    return this.sfxGain;
   }
 
   /** Destination for narration clips (has its own volume). */

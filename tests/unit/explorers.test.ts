@@ -102,8 +102,8 @@ describe('progress model', () => {
 });
 
 describe('world registry', () => {
-  it('lists the eight planned worlds with ABC and Rescue playable', () => {
+  it('lists the eight planned worlds with ABC, Numbers, Safari and Rescue playable', () => {
     expect(WORLDS.map((w) => w.id)).toEqual(['abc', 'numbers', 'safari', 'rescue', 'ocean', 'town', 'art', 'music']);
-    expect(WORLDS.filter((w) => w.status === 'play').map((w) => w.id)).toEqual(['abc', 'rescue']);
+    expect(WORLDS.filter((w) => w.status === 'play').map((w) => w.id)).toEqual(['abc', 'numbers', 'safari', 'rescue']);
   });
 });

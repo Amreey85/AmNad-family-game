@@ -229,3 +229,48 @@
   .buddy-card { width: min(42vw, 200px); }
   .letter-card { left: calc(12px + var(--safe-l, 0px)); right: calc(12px + var(--safe-r, 0px)); justify-content: center; }
 }
+
+/* ===== Motion graphics: world title card, big numbers, completion burst ===== */
+.world-title { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 30; overflow: hidden; animation: fadeIn .25s ease-out; }
+.world-title.out { animation: wtOut .55s ease-in forwards; }
+@keyframes wtOut { to { opacity: 0; transform: scale(1.08); } }
+.world-title .burst { position: absolute; width: 170vmax; height: 170vmax; left: 50%; top: 50%; margin: -85vmax 0 0 -85vmax; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--c) 55%, #fff) 0 10deg, color-mix(in srgb, var(--c) 25%, #fff) 10deg 20deg);
+  opacity: .55; animation: wtSpin 14s linear infinite, wtGrow .7s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes wtSpin { to { transform: rotate(360deg); } }
+@keyframes wtGrow { from { transform: scale(0); } }
+.world-title .ribbon { position: relative; display: flex; flex-wrap: wrap; justify-content: center; max-width: 92vw; padding: 2vmin 5vmin; border-radius: 999px;
+  background: var(--c); border: 6px solid #fff; box-shadow: 0 10px 0 rgba(42,30,59,.18), 0 20px 50px rgba(42,30,59,.25);
+  animation: wtRibbon .6s cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes wtRibbon { from { transform: scale(.2) rotate(-8deg); opacity: 0; } }
+.world-title .ch, .world-title .sp { display: inline-block; font: 800 clamp(34px, 9vmin, 92px)/1.05 'Baloo 2', system-ui, sans-serif; color: #fff;
+  text-shadow: 0 4px 0 rgba(42,30,59,.25); animation: wtLetter .7s cubic-bezier(.2,1.6,.4,1) both, wtBob 1.6s ease-in-out infinite;
+  animation-delay: calc(.25s + var(--i) * .045s), calc(1s + var(--i) * .08s); }
+@keyframes wtLetter { from { transform: translateY(-80%) scale(.3); opacity: 0; } }
+@keyframes wtBob { 50% { transform: translateY(-8%); } }
+
+.big-num { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); display: grid; place-items: center; pointer-events: none; z-index: 25;
+  animation: bnFloat 1.3s ease-out forwards; }
+.big-num b { position: relative; font: 800 clamp(80px, 22vmin, 200px)/1 'Baloo 2', system-ui, sans-serif; color: #fff; -webkit-text-stroke: clamp(4px, 1vmin, 9px) var(--c); paint-order: stroke fill;
+  text-shadow: 0 8px 0 rgba(42,30,59,.2); animation: bnPop .5s cubic-bezier(.2,1.8,.4,1) both; }
+.big-num .ring { position: absolute; width: 30vmin; height: 30vmin; border-radius: 50%; border: 1.4vmin solid var(--c); animation: bnRing .8s ease-out forwards; }
+.big-num .dots { position: absolute; top: 100%; display: flex; gap: 1vmin; }
+.big-num .dots i { width: 2.6vmin; height: 2.6vmin; border-radius: 50%; background: var(--c); border: 3px solid #fff; animation: bnDot .35s cubic-bezier(.2,1.8,.4,1) both; animation-delay: calc(.12s + var(--i) * .05s); }
+@keyframes bnPop { from { transform: scale(0) rotate(-20deg); } }
+@keyframes bnRing { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+@keyframes bnDot { from { transform: scale(0); } }
+@keyframes bnFloat { 0%, 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -75%); } }
+
+.complete-burst { position: absolute; left: 50%; top: 42%; width: 120vmax; height: 120vmax; margin: -60vmax 0 0 -60vmax; border-radius: 50%; pointer-events: none; z-index: -1;
+  background: repeating-conic-gradient(from 0deg, rgba(255,226,120,.55) 0 9deg, rgba(255,255,255,0) 9deg 18deg); animation: wtSpin 18s linear infinite, wtGrow .8s cubic-bezier(.2,1.4,.4,1) both; }
+
+.game-card:nth-child(4) { animation-delay: 0.24s; }
+.game-dock.n4 .game-card { width: min(clamp(110px, 20vmin, 180px), 21vw); }
+.animal-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(64px, 10vmin, 96px), 1fr)); gap: clamp(6px, 1.4vmin, 12px); margin-top: 2vmin; }
+.sticker.animal { --c: #FF9F1C; }
+
+@media (prefers-reduced-motion: reduce) {
+  .world-title, .world-title .burst, .world-title .ribbon, .world-title .ch, .world-title .sp,
+  .big-num, .big-num b, .big-num .ring, .big-num .dots i, .complete-burst { animation: none !important; }
+  .big-num .ring { display: none; }
+}

@@ -5,6 +5,7 @@
  * ("A untuk apple. Epal!"), so children learn the alphabet bilingually.
  */
 import { LETTERS } from '../abc/letters';
+import { WORLD_LINES } from './worldLines';
 
 const MS_WORDS: Record<string, string> = {
   apple: 'epal', ball: 'bola', cat: 'kucing', duck: 'itik', egg: 'telur', fish: 'ikan', grapes: 'anggur', hat: 'topi',
@@ -88,6 +89,9 @@ for (const l of LETTERS) {
   MS[`word_${U}`] = `${MS_WORDS[l.word] ?? l.word}!`;
   MS[`phonic_${U}`] = `${U}! ${U} untuk ${l.word}. ${MS_WORDS[l.word] ?? l.word}!`;
 }
+
+Object.assign(EN, WORLD_LINES.en);
+Object.assign(MS, WORLD_LINES.ms);
 
 export const LINES = { en: EN, ms: MS };
 export const PRAISE_KEYS = ['praise_1', 'praise_2', 'praise_3', 'praise_4', 'praise_5', 'praise_6'];

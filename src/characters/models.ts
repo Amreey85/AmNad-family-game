@@ -37,9 +37,9 @@ export interface Rig {
   model?: string;
 }
 
-const OUTLINE = new Color3(0.16, 0.13, 0.25);
+export const OUTLINE = new Color3(0.16, 0.13, 0.25);
 
-class Builder {
+export class Builder {
   meshes: Mesh[] = [];
   private parts = new Map<TransformNode, Array<{ mesh: Mesh; color: string }>>();
   constructor(private scene: Scene, private mats: MaterialLibrary, private prefix: string) {}
@@ -101,7 +101,7 @@ class Builder {
 }
 
 /** Shared face: eyes with blink pivots, nose, smile, cheeks, brows. */
-function buildFace(b: Builder, head: TransformNode, opts: { eyeY: number; eyeX: number; front: number; brow?: string; scale?: number }): TransformNode[] {
+export function buildFace(b: Builder, head: TransformNode, opts: { eyeY: number; eyeX: number; front: number; brow?: string; scale?: number }): TransformNode[] {
   const s = opts.scale ?? 1;
   const eyes: TransformNode[] = [];
   for (const side of [-1, 1]) {

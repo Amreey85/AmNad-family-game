@@ -14,6 +14,7 @@
     "test:gameplay": "node tests/gameplay/run-gameplay.mjs",
     "check": "npm run typecheck && npm run test && npm run build",
     "test:explorers": "node tests/gameplay/run-explorers.mjs",
+    "test:worlds": "node tests/gameplay/run-worlds.mjs",
     "shots:devices": "node tests/gameplay/device-shots.mjs"
   },
   "dependencies": {

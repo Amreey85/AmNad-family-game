@@ -147,7 +147,7 @@ try {
   await sleep(3000);
   await shot('02-map');
   // Coming-soon world responds kindly and does not navigate.
-  const numbersPt = await page.evaluate(() => window.__LEW__.hubPoint('numbers'));
+  const numbersPt = await page.evaluate(() => window.__LEW__.hubPoint('ocean'));
   await page.mouse.click(numbersPt.x, numbersPt.y);
   check('Coming-soon world gives a friendly voice reply and stays on the map', await waitFor(async () => (await st()).voice.lastKeys.includes('coming_soon'), 6000) && (await st()).screen === 'hub');
 

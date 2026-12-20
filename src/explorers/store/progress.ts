@@ -4,8 +4,10 @@
 import type { HeroId, Language, QualityMode } from '../../core/types';
 import { ALPHABET } from '../abc/letters';
 
-export type GameId = 'garden' | 'hunt' | 'picnic';
-export const GAME_IDS: GameId[] = ['garden', 'hunt', 'picnic'];
+export type GameId = 'garden' | 'hunt' | 'picnic' | 'lane' | 'count' | 'shapes' | 'pop' | 'hello' | 'sounds' | 'hide';
+export const GAME_IDS: GameId[] = ['garden', 'hunt', 'picnic', 'lane', 'count', 'shapes', 'pop', 'hello', 'sounds', 'hide'];
+/** Animals a child can meet in Animal Safari (each is a collectible friend). */
+export const SAFARI_ANIMALS = ['lion', 'elephant', 'giraffe', 'zebra', 'monkey', 'hippo', 'parrot', 'frog'];
 
 export interface GameRecord {
   rounds: number;
@@ -32,6 +34,8 @@ export interface ExplorerProgress {
   /** Correct answers per letter across games (spaced practice). */
   mastery: Record<string, number>;
   games: Record<GameId, GameRecord>;
+  /** Safari animals the child has met (collectible friends). */
+  animalsMet: string[];
   stars: number;
   badges: string[];
   worldVisits: Record<string, number>;
@@ -47,7 +51,8 @@ export function defaultProgress(): ExplorerProgress {
     buddy: 'biscuit',
     lettersFound: [],
     mastery: {},
-    games: { garden: { rounds: 0, stars: 0 }, hunt: { rounds: 0, stars: 0 }, picnic: { rounds: 0, stars: 0 } },
+    games: Object.fromEntries(GAME_IDS.map((g) => [g, { rounds: 0, stars: 0 }])) as Record<GameId, GameRecord>,
+    animalsMet: [],
     stars: 0,
     badges: [],
     worldVisits: {},
@@ -79,6 +84,7 @@ export function sanitizeProgress(raw: unknown): ExplorerProgress {
     lettersFound: Array.isArray(r.lettersFound) ? [...new Set(r.lettersFound.filter((l) => ALPHABET.includes(l)))] : [],
     mastery,
     games,
+    animalsMet: Array.isArray(r.animalsMet) ? [...new Set(r.animalsMet.filter((a) => SAFARI_ANIMALS.includes(a)))] : [],
     stars: num(r.stars, 0),
     badges: Array.isArray(r.badges) ? r.badges.filter((b): b is string => typeof b === 'string').slice(0, 100) : [],
     worldVisits:
@@ -111,6 +117,11 @@ export const BADGES: BadgeDef[] = [
   { id: 'balloon-popper', test: (p) => p.games.hunt.rounds >= 1 },
   { id: 'picnic-helper', test: (p) => p.games.picnic.rounds >= 1 },
   { id: 'letter-star', test: (p) => p.games.hunt.rounds + p.games.picnic.rounds >= 5 },
+  { id: 'lane-runner', test: (p) => p.games.lane.rounds >= 1 },
+  { id: 'counting-star', test: (p) => p.games.count.rounds + p.games.pop.rounds >= 2 },
+  { id: 'shape-sorter', test: (p) => p.games.shapes.rounds >= 1 },
+  { id: 'animal-friend', test: (p) => p.animalsMet.length >= 8 },
+  { id: 'safari-explorer', test: (p) => p.games.sounds.rounds + p.games.hide.rounds >= 2 },
 ];
 
 /** Returns ids of badges newly earned (and records them). */

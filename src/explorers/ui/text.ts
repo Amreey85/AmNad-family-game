@@ -76,6 +76,11 @@ const EN = {
     'balloon-popper': 'Balloon popper',
     'picnic-helper': 'Picnic helper',
     'letter-star': 'Letter star',
+    'lane-runner': 'Lane runner',
+    'counting-star': 'Counting star',
+    'shape-sorter': 'Shape sorter',
+    'animal-friend': 'Animal friend',
+    'safari-explorer': 'Safari explorer',
   } as Record<string, string>,
 };
 
@@ -153,6 +158,11 @@ const MS: Dict = {
     'balloon-popper': 'Pemecah belon',
     'picnic-helper': 'Pembantu kelah',
     'letter-star': 'Bintang huruf',
+    'lane-runner': 'Pelari lorong',
+    'counting-star': 'Bintang mengira',
+    'shape-sorter': 'Penyusun bentuk',
+    'animal-friend': 'Kawan haiwan',
+    'safari-explorer': 'Peneroka safari',
   },
 };
 
@@ -169,3 +179,25 @@ export function tx(key: Exclude<keyof Dict, 'badgeNames'>, vars: Record<string, 
 }
 
 export const badgeName = (id: string): string => (lang === 'ms' ? MS : EN).badgeNames[id] ?? id;
+
+const GAME_NAMES: Record<string, { en: string; ms: string }> = {
+  garden: { en: 'Letter Garden', ms: 'Taman Huruf' },
+  hunt: { en: 'Balloon Hunt', ms: 'Cari Belon' },
+  picnic: { en: "Bun-Bun's Picnic", ms: 'Kelah Bun-Bun' },
+  lane: { en: 'Letter Lane', ms: 'Lorong Huruf' },
+  count: { en: 'Feed Momo', ms: 'Suap Momo' },
+  shapes: { en: 'Shape Sort', ms: 'Susun Bentuk' },
+  pop: { en: 'Number Bubbles', ms: 'Buih Nombor' },
+  hello: { en: 'Animal Friends', ms: 'Kawan Haiwan' },
+  sounds: { en: 'Who Says That?', ms: 'Siapa Berbunyi?' },
+  hide: { en: 'Peek-a-boo', ms: 'Cak-cak' },
+};
+export const gameName = (id: string): string => GAME_NAMES[id]?.[lang] ?? id;
+
+const WORLD_NAMES: Record<string, { en: string; ms: string }> = {
+  abc: { en: 'ABC Adventure', ms: 'Pengembaraan ABC' },
+  numbers: { en: 'Number Kingdom', ms: 'Kerajaan Nombor' },
+  safari: { en: 'Animal Safari', ms: 'Safari Haiwan' },
+  lane: { en: 'Letter Lane', ms: 'Lorong Huruf' },
+};
+export const worldName = (id: string): string => WORLD_NAMES[id]?.[lang] ?? id;
