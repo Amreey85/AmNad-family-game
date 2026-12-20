@@ -20,7 +20,7 @@ export const WORLDS: WorldDef[] = [
   { id: 'safari', name: { en: 'Animal Safari', ms: 'Safari Haiwan' }, colour: '#FF9F1C', status: 'play', areas: ['Animals', 'Animal sounds', 'Nature'] },
   { id: 'rescue', name: { en: 'Rescue Heroes City', ms: 'Bandar Wira Penyelamat' }, colour: '#3A86FF', status: 'play', areas: ['Helping others', 'Movement', 'Kindness'] },
   { id: 'ocean', name: { en: 'Ocean Discovery', ms: 'Penemuan Lautan' }, colour: '#06B6D4', status: 'soon', areas: ['Sea animals', 'Weather', 'Nature'] },
-  { id: 'town', name: { en: 'Little Town', ms: 'Pekan Kecil' }, colour: '#2EC27E', status: 'soon', areas: ['Community helpers', 'Road safety', 'Life skills'] },
+  { id: 'town', name: { en: 'Little Town', ms: 'Pekan Kecil' }, colour: '#2EC27E', status: 'play', areas: ['Community helpers', 'Road safety', 'Life skills'] },
   { id: 'art', name: { en: 'Creative Art Studio', ms: 'Studio Seni Kreatif' }, colour: '#FF6FB5', status: 'soon', areas: ['Colouring', 'Drawing', 'Shapes'] },
   { id: 'music', name: { en: 'Music and Dance World', ms: 'Dunia Muzik dan Tarian' }, colour: '#FFC233', status: 'soon', areas: ['Rhythm', 'Singing', 'Movement'] },
 ];

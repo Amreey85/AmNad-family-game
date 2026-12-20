@@ -138,7 +138,17 @@ export class MenuScene {
   }
 
   /** Render a square close-up of each hero for the selection cards. */
-  async portraits(): Promise<Record<HeroId, string>> {
+  portraits(): Promise<Record<HeroId, string>> {
+    const job = this.renderPortraits();
+    this.portraitJob = job.then(() => undefined, () => undefined);
+    return job;
+  }
+
+  /** Pending portrait render; the scene must outlive it (see dispose). */
+  private portraitJob: Promise<void> | null = null;
+  private disposed = false;
+
+  private async renderPortraits(): Promise<Record<HeroId, string>> {
     const out = {} as Record<HeroId, string>;
     await this.scene.whenReadyAsync();
     const cam = new TargetCamera('portraitCam', Vector3.Zero(), this.scene);
@@ -146,6 +156,7 @@ export class MenuScene {
     cam.minZ = 0.3;
     cam.maxZ = 700;
     for (const id of HERO_ORDER) {
+      if (this.disposed) break;
       const x = HERO_X[id];
       cam.position.set(x, 1.45, -4.2);
       cam.setTarget(new Vector3(x, 1.15, 0));
@@ -164,6 +175,11 @@ export class MenuScene {
   }
 
   dispose(): void {
-    this.scene.dispose();
+    // Disposing mid-screenshot makes Babylon's render-target callback touch a
+    // disposed camera, so let any portrait render finish first.
+    this.disposed = true;
+    const job = this.portraitJob;
+    if (job) void job.then(() => this.scene.dispose());
+    else this.scene.dispose();
   }
 }

@@ -77,10 +77,14 @@ const EN = {
     'picnic-helper': 'Picnic helper',
     'letter-star': 'Letter star',
     'lane-runner': 'Lane runner',
+    'little-writer': 'Little writer',
     'counting-star': 'Counting star',
     'shape-sorter': 'Shape sorter',
     'animal-friend': 'Animal friend',
     'safari-explorer': 'Safari explorer',
+    'little-doctor': 'Little doctor',
+    'little-baker': 'Little baker',
+    'town-helper': 'Town helper',
   } as Record<string, string>,
 };
 
@@ -159,10 +163,14 @@ const MS: Dict = {
     'picnic-helper': 'Pembantu kelah',
     'letter-star': 'Bintang huruf',
     'lane-runner': 'Pelari lorong',
+    'little-writer': 'Penulis cilik',
     'counting-star': 'Bintang mengira',
     'shape-sorter': 'Penyusun bentuk',
     'animal-friend': 'Kawan haiwan',
     'safari-explorer': 'Peneroka safari',
+    'little-doctor': 'Doktor cilik',
+    'little-baker': 'Pembuat kek cilik',
+    'town-helper': 'Penolong pekan',
   },
 };
 
@@ -185,12 +193,17 @@ const GAME_NAMES: Record<string, { en: string; ms: string }> = {
   hunt: { en: 'Balloon Hunt', ms: 'Cari Belon' },
   picnic: { en: "Bun-Bun's Picnic", ms: 'Kelah Bun-Bun' },
   lane: { en: 'Letter Lane', ms: 'Lorong Huruf' },
+  trace: { en: 'Letter Tracing', ms: 'Surih Huruf' },
   count: { en: 'Feed Momo', ms: 'Suap Momo' },
   shapes: { en: 'Shape Sort', ms: 'Susun Bentuk' },
   pop: { en: 'Number Bubbles', ms: 'Buih Nombor' },
   hello: { en: 'Animal Friends', ms: 'Kawan Haiwan' },
   sounds: { en: 'Who Says That?', ms: 'Siapa Berbunyi?' },
   hide: { en: 'Peek-a-boo', ms: 'Cak-cak' },
+  vet: { en: 'Pet Doctor', ms: 'Doktor Haiwan' },
+  teeth: { en: 'Brush Teeth', ms: 'Gosok Gigi' },
+  bake: { en: 'Bake a Cake', ms: 'Buat Kek' },
+  bed: { en: 'Bedtime', ms: 'Masa Tidur' },
 };
 export const gameName = (id: string): string => GAME_NAMES[id]?.[lang] ?? id;
 
@@ -198,6 +211,7 @@ const WORLD_NAMES: Record<string, { en: string; ms: string }> = {
   abc: { en: 'ABC Adventure', ms: 'Pengembaraan ABC' },
   numbers: { en: 'Number Kingdom', ms: 'Kerajaan Nombor' },
   safari: { en: 'Animal Safari', ms: 'Safari Haiwan' },
+  town: { en: 'Little Town', ms: 'Pekan Kecil' },
   lane: { en: 'Letter Lane', ms: 'Lorong Huruf' },
 };
 export const worldName = (id: string): string => WORLD_NAMES[id]?.[lang] ?? id;

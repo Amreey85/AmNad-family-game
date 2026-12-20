@@ -452,7 +452,8 @@ export class NumberWorld extends BaseWorld {
 
   private async tryHole(h: Hole): Promise<void> {
     const p = this.piece;
-    if (this.busy || !p || p.state === 'drop' || p.state === 'in') return;
+    // A hole works even while the piece is still dropping in: never ignore a child's tap.
+    if (this.busy || !p || p.state === 'drop') return;
     const token = this.roundToken;
     if (h.shape === p.shape) {
       this.busy = true;

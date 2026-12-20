@@ -375,3 +375,135 @@ export const paintHide: Painter = (c, s) => {
 export function animalCanvas(id: string, size = 120): HTMLCanvasElement {
   return canvasArt((c, s) => paintAnimalFace(c, s, id), size);
 }
+
+export const paintTrace: Painter = (c, s) => {
+  // A big dotted letter with a green start dot and a crayon following it.
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  c.strokeStyle = '#E4D8F5';
+  c.lineWidth = s * 0.16;
+  c.beginPath();
+  c.moveTo(s * 0.3, s * 0.82);
+  c.lineTo(s * 0.5, s * 0.16);
+  c.lineTo(s * 0.7, s * 0.82);
+  c.moveTo(s * 0.37, s * 0.6);
+  c.lineTo(s * 0.63, s * 0.6);
+  c.stroke();
+  c.strokeStyle = '#9B5DE5';
+  c.lineWidth = s * 0.11;
+  c.beginPath();
+  c.moveTo(s * 0.5, s * 0.16);
+  c.lineTo(s * 0.33, s * 0.72);
+  c.stroke();
+  c.setLineDash([s * 0.035, s * 0.05]);
+  c.strokeStyle = '#8A7FA0';
+  c.lineWidth = s * 0.02;
+  c.beginPath();
+  c.moveTo(s * 0.5, s * 0.16);
+  c.lineTo(s * 0.7, s * 0.82);
+  c.stroke();
+  c.setLineDash([]);
+  c.fillStyle = '#2EC27E';
+  c.beginPath();
+  c.arc(s * 0.5, s * 0.16, s * 0.07, 0, Math.PI * 2);
+  c.fill();
+  c.lineWidth = s * 0.02;
+  c.strokeStyle = '#FFFFFF';
+  c.stroke();
+  // Crayon.
+  c.save();
+  c.translate(s * 0.33, s * 0.72);
+  c.rotate(-0.6);
+  c.fillStyle = '#FF7EB6';
+  c.fillRect(-s * 0.05, s * 0.02, s * 0.1, s * 0.22);
+  c.fillStyle = '#FFD6E8';
+  c.beginPath();
+  c.moveTo(-s * 0.05, s * 0.02);
+  c.lineTo(0, -s * 0.06);
+  c.lineTo(s * 0.05, s * 0.02);
+  c.closePath();
+  c.fill();
+  c.lineWidth = s * 0.018;
+  c.strokeStyle = INK;
+  c.strokeRect(-s * 0.05, s * 0.02, s * 0.1, s * 0.22);
+  c.restore();
+};
+
+// ------------------------------------------------------------- Little Town cards
+
+function blob(c: CanvasRenderingContext2D, s: number, x: number, y: number, rx: number, ry: number, fill: string): void {
+  c.beginPath();
+  c.ellipse(s * x, s * y, s * rx, s * ry, 0, 0, Math.PI * 2);
+  c.fillStyle = fill;
+  c.fill();
+  outline(c, s, 0.022);
+}
+
+function rect(c: CanvasRenderingContext2D, s: number, x: number, y: number, w: number, hgt: number, fill: string, r = 0.03): void {
+  c.beginPath();
+  c.roundRect(s * x, s * y, s * w, s * hgt, s * r);
+  c.fillStyle = fill;
+  c.fill();
+  outline(c, s, 0.022);
+}
+
+/** Pet Doctor: a patient puppy face with a plaster and a red cross. */
+export const paintVet: Painter = (c, s) => {
+  paintAnimalFace(c, s, 'monkey', s * 0.42, s * 0.56, s * 0.24);
+  c.save();
+  c.translate(s * 0.52, s * 0.72);
+  c.rotate(-0.4);
+  rect(c, s, -0.12, -0.04, 0.24, 0.08, '#FFC9A3', 0.03);
+  c.restore();
+  rect(c, s, 0.66, 0.14, 0.24, 0.24, '#FFFFFF', 0.05);
+  c.fillStyle = '#FF5D73';
+  c.fillRect(s * 0.75, s * 0.18, s * 0.06, s * 0.16);
+  c.fillRect(s * 0.7, s * 0.23, s * 0.16, s * 0.06);
+};
+
+/** Brush Teeth: a big smile with a toothbrush and bubbles. */
+export const paintTeeth: Painter = (c, s) => {
+  blob(c, s, 0.45, 0.55, 0.3, 0.2, '#FF7E9E');
+  c.fillStyle = '#FFFFFF';
+  for (let i = 0; i < 5; i++) c.fillRect(s * (0.27 + i * 0.075), s * 0.44, s * 0.065, s * 0.08);
+  for (let i = 0; i < 5; i++) c.fillRect(s * (0.27 + i * 0.075), s * 0.6, s * 0.065, s * 0.07);
+  c.save();
+  c.translate(s * 0.74, s * 0.34);
+  c.rotate(0.7);
+  rect(c, s, -0.03, -0.02, 0.06, 0.34, '#2EC27E', 0.03);
+  rect(c, s, -0.045, -0.1, 0.09, 0.1, '#7FD8FF', 0.02);
+  c.restore();
+  for (const [x, y, r] of [[0.2, 0.25, 0.05], [0.32, 0.17, 0.035], [0.5, 0.22, 0.04]]) blob(c, s, x, y, r, r, '#E6F7FF');
+};
+
+/** Bake a Cake: a pink layer cake with strawberries. */
+export const paintBake: Painter = (c, s) => {
+  rect(c, s, 0.2, 0.5, 0.6, 0.26, '#F7C58B', 0.04);
+  rect(c, s, 0.26, 0.34, 0.48, 0.18, '#FF9EBB', 0.04);
+  c.fillStyle = '#FFFFFF';
+  c.fillRect(s * 0.21, s * 0.5, s * 0.58, s * 0.04);
+  for (const x of [0.33, 0.5, 0.67]) blob(c, s, x, 0.3, 0.045, 0.055, '#FF3355');
+  blob(c, s, 0.5, 0.82, 0.38, 0.05, '#FFFFFF');
+};
+
+/** Bedtime: a moon, stars and a sleepy pillow. */
+export const paintBed: Painter = (c, s) => {
+  c.beginPath();
+  c.arc(s * 0.36, s * 0.36, s * 0.2, 0, Math.PI * 2);
+  c.fillStyle = '#FFD23F';
+  c.fill();
+  outline(c, s, 0.022);
+  c.beginPath();
+  c.arc(s * 0.45, s * 0.3, s * 0.18, 0, Math.PI * 2);
+  c.fillStyle = '#9B5DE5';
+  c.fill();
+  for (const [x, y] of [[0.7, 0.2], [0.8, 0.4], [0.62, 0.42]]) blob(c, s, x, y, 0.03, 0.03, '#FFF6B0');
+  rect(c, s, 0.16, 0.62, 0.68, 0.2, '#FFFFFF', 0.08);
+  c.strokeStyle = INK;
+  c.lineWidth = s * 0.02;
+  c.beginPath();
+  c.arc(s * 0.42, s * 0.71, s * 0.04, 0.1 * Math.PI, 0.9 * Math.PI);
+  c.moveTo(s * 0.62, s * 0.71);
+  c.arc(s * 0.58, s * 0.71, s * 0.04, 0.1 * Math.PI, 0.9 * Math.PI);
+  c.stroke();
+};

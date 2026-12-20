@@ -31,6 +31,11 @@ const PAL: Record<CreatureKind, Palette> = {
   frog: { fur: '#7AD65B', dark: '#4DB33A', belly: '#E8F7B0', accent: '#FF7EB6' },
 };
 
+/** Chibi style: head about 1.3x larger than life, eyes a little bigger still. */
+const CHIBI_HEAD = 1.3;
+const CHIBI_EYES = 1.15;
+const chibiFace = (b: Builder, head: TransformNode, o: Parameters<typeof buildFace>[2]): TransformNode[] => buildFace(b, head, { ...o, scale: (o.scale ?? 1) * CHIBI_EYES });
+
 /** Build a creature rig. `scale` 1 is about the height of the hero buddies. */
 export function buildCreature(scene: Scene, mats: MaterialLibrary, kind: CreatureKind, outline: boolean, scale = 1): Rig {
   const pal = PAL[kind];
@@ -123,14 +128,14 @@ export function buildCreature(scene: Scene, mats: MaterialLibrary, kind: Creatur
       }
       b.ball(head, pal.belly, 0, 0.18, -0.3, 0.42, 0.28, 0.26);
       b.ball(head, '#8A4B2A', 0, 0.26, -0.43, 0.14, 0.09, 0.08);
-      eyes = buildFace(b, head, { eyeY: 0.4, eyeX: 0.15, front: 0.32 });
+      eyes = chibiFace(b, head, { eyeY: 0.4, eyeX: 0.15, front: 0.32 });
       break;
     }
     case 'elephant': {
       // Curly trunk built from shrinking segments.
       for (let i = 0; i < 5; i++) b.ball(head, pal.fur, 0, 0.18 - i * 0.09, -0.4 - i * 0.05 + (i > 3 ? 0.06 : 0), 0.22 - i * 0.025);
       b.ball(head, pal.dark, 0, -0.22, -0.56, 0.12, 0.06, 0.1);
-      eyes = buildFace(b, head, { eyeY: 0.42, eyeX: 0.17, front: 0.31 });
+      eyes = chibiFace(b, head, { eyeY: 0.42, eyeX: 0.17, front: 0.31 });
       b.ball(head, pal.accent, 0, 0.68, 0.06, 0.3, 0.08, 0.3); // a tiny party hat brim
       b.cyl(head, '#FFD23F', 0, 0.82, 0.06, 0, 0.22, 0.26, 12);
       break;
@@ -138,7 +143,7 @@ export function buildCreature(scene: Scene, mats: MaterialLibrary, kind: Creatur
     case 'giraffe': {
       b.ball(head, pal.belly, 0, 0.16, -0.3, 0.44, 0.3, 0.3);
       for (const side of [-1, 1]) b.ball(head, '#5A3A1E', side * 0.08, 0.2, -0.44, 0.05);
-      eyes = buildFace(b, head, { eyeY: 0.42, eyeX: 0.15, front: 0.3 });
+      eyes = chibiFace(b, head, { eyeY: 0.42, eyeX: 0.15, front: 0.3 });
       for (const side of [-1, 1]) {
         b.cyl(head, pal.accent, side * 0.12, 0.72, 0, 0.06, 0.08, 0.22, 8);
         b.ball(head, pal.accent, side * 0.12, 0.85, 0, 0.11);
@@ -148,34 +153,34 @@ export function buildCreature(scene: Scene, mats: MaterialLibrary, kind: Creatur
     case 'zebra': {
       b.ball(head, '#3B3150', 0, 0.16, -0.32, 0.4, 0.28, 0.28);
       for (let i = 0; i < 3; i++) b.torus(head, pal.dark, 0, 0.42 + i * 0.1, 0, 0.7 - i * 0.12, 0.04);
-      eyes = buildFace(b, head, { eyeY: 0.42, eyeX: 0.16, front: 0.31 });
+      eyes = chibiFace(b, head, { eyeY: 0.42, eyeX: 0.16, front: 0.31 });
       for (let i = 0; i < 4; i++) b.ball(head, pal.dark, 0, 0.6 + i * 0.03, 0.12 + i * 0.1, 0.1, 0.18, 0.1);
       break;
     }
     case 'monkey': {
       b.ball(head, pal.belly, 0, 0.26, -0.26, 0.6, 0.52, 0.3);
       b.ball(head, pal.belly, 0, 0.14, -0.36, 0.34, 0.2, 0.2);
-      eyes = buildFace(b, head, { eyeY: 0.36, eyeX: 0.13, front: 0.38 });
+      eyes = chibiFace(b, head, { eyeY: 0.36, eyeX: 0.13, front: 0.38 });
       break;
     }
     case 'hippo': {
       b.ball(head, pal.belly, 0, 0.12, -0.3, 0.7, 0.38, 0.4);
       for (const side of [-1, 1]) b.ball(head, pal.dark, side * 0.12, 0.2, -0.5, 0.07, 0.05, 0.03);
-      eyes = buildFace(b, head, { eyeY: 0.48, eyeX: 0.18, front: 0.26 });
+      eyes = chibiFace(b, head, { eyeY: 0.48, eyeX: 0.18, front: 0.26 });
       break;
     }
     case 'parrot': {
       b.ball(head, '#FFFFFF', 0, 0.3, -0.24, 0.52, 0.36, 0.26);
       b.ball(head, '#FFD23F', 0, 0.16, -0.4, 0.2, 0.22, 0.26).rotation.x = 0.4;
       b.ball(head, '#2A1E3B', 0, 0.08, -0.38, 0.1, 0.1, 0.12);
-      eyes = buildFace(b, head, { eyeY: 0.38, eyeX: 0.15, front: 0.33 });
+      eyes = chibiFace(b, head, { eyeY: 0.38, eyeX: 0.15, front: 0.33 });
       for (let i = 0; i < 3; i++) b.ball(head, i === 1 ? '#FFD23F' : pal.fur, (i - 1) * 0.08, 0.7 + (i === 1 ? 0.06 : 0), 0.06, 0.1, 0.24, 0.1).rotation.z = (i - 1) * -0.4;
       break;
     }
     case 'frog': {
       // Big eyes sit on top of the head like little domes.
       for (const side of [-1, 1]) b.ball(head, pal.fur, side * 0.22, 0.58, -0.08, 0.36);
-      eyes = buildFace(b, head, { eyeY: 0.6, eyeX: 0.22, front: 0.24, scale: 1.25 });
+      eyes = chibiFace(b, head, { eyeY: 0.6, eyeX: 0.22, front: 0.24, scale: 1.25 });
       b.torus(head, '#2A1E3B', 0, 0.18, -0.32, 0.34, 0.03).rotation.x = 1.3;
       for (const side of [-1, 1]) b.ball(head, pal.accent, side * 0.3, 0.24, -0.24, 0.12, 0.07, 0.05);
       break;
@@ -184,7 +189,7 @@ export function buildCreature(scene: Scene, mats: MaterialLibrary, kind: Creatur
     default: {
       b.ball(head, pal.belly, 0, 0.18, -0.3, 0.46, 0.3, 0.28);
       for (const side of [-1, 1]) b.ball(head, pal.dark, side * 0.08, 0.24, -0.44, 0.05);
-      eyes = buildFace(b, head, { eyeY: 0.42, eyeX: 0.16, front: 0.31, scale: 1.1 });
+      eyes = chibiFace(b, head, { eyeY: 0.42, eyeX: 0.16, front: 0.31, scale: 1.1 });
       for (const side of [-1, 1]) {
         b.ball(head, pal.accent, side * 0.26, 0.2, -0.26, 0.12, 0.07, 0.05);
         const horn = b.cyl(head, '#FFF6D8', side * 0.16, 0.74, 0.04, 0, 0.12, 0.24, 10);
@@ -193,9 +198,14 @@ export function buildCreature(scene: Scene, mats: MaterialLibrary, kind: Creatur
       break;
     }
   }
-  if (kind !== 'frog' && kind !== 'parrot' && kind !== 'monkey' && kind !== 'hippo' && kind !== 'lion' && kind !== 'zebra' && kind !== 'giraffe' && kind !== 'elephant') {
-    for (const side of [-1, 1]) b.ball(head, '#FFB3C6', side * 0.25, 0.2, -0.27, 0.11, 0.06, 0.04);
+  // Chibi blush on every cheek (the frog already has rosy ones).
+  if (kind !== 'frog') {
+    const cheek = kind === 'parrot' || kind === 'monkey' ? -0.36 : -0.29;
+    for (const side of [-1, 1]) b.ball(head, '#FF9EBB', side * 0.27, 0.24, cheek, 0.12, 0.065, 0.04);
   }
+  // Chibi proportions: a big round head on a small body.
+  head.scaling.setAll(CHIBI_HEAD);
+  head.position.y -= 0.04;
 
   // Ears.
   const ears: TransformNode[] = [];

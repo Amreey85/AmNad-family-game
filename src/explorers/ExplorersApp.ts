@@ -20,18 +20,20 @@ import { OfflineManager } from './offline/OfflineManager';
 import { ProgressStore } from './store/ProgressStore';
 import { awardBadges, BADGES, SAFARI_ANIMALS, type GameId } from './store/progress';
 import { LaneWorld } from './lane/LaneWorld';
+import { TraceGame } from './abc/TraceGame';
 import { NumberWorld } from './numbers/NumberWorld';
 import { SafariWorld } from './safari/SafariWorld';
+import { TownWorld } from './town/TownWorld';
 import type { WorldHost, WorldScene } from './worlds/BaseWorld';
-import { animalCanvas, canvasArt, paintBubbles, paintCount, paintGarden, paintHello, paintHide, paintHunt, paintLane, paintPicnic, paintShapes, paintSounds, pictureCanvas, type Painter } from './ui/art';
+import { animalCanvas, canvasArt, paintBubbles, paintCount, paintGarden, paintHello, paintHide, paintHunt, paintLane, paintPicnic, paintTrace, paintShapes, paintSounds, paintVet, paintTeeth, paintBake, paintBed, pictureCanvas, type Painter } from './ui/art';
 import { ParentArea } from './ui/ParentArea';
 import { badgeName, gameName, setUiLanguage, tx, worldName } from './ui/text';
 import { worldDef, type WorldId } from './worlds/registry';
 
 /** Worlds that run as 3D scenes inside this app (Letter Lane is reached from ABC Adventure). */
-type PlayId = 'abc' | 'numbers' | 'safari' | 'lane';
+type PlayId = 'abc' | 'numbers' | 'safari' | 'town' | 'lane';
 type Screen = 'boot' | 'buddy' | 'hub' | 'leaving' | PlayId;
-const PLAY_IDS: PlayId[] = ['abc', 'numbers', 'safari', 'lane'];
+const PLAY_IDS: PlayId[] = ['abc', 'numbers', 'safari', 'town', 'lane'];
 
 interface PlayDef {
   song: Song;
@@ -46,8 +48,8 @@ const PLAY: Record<PlayId, PlayDef> = {
     song: 'abc',
     menuLine: 'abc_menu',
     colour: '#FF5D73',
-    games: [['garden', paintGarden, '#FF5D73'], ['hunt', paintHunt, '#3A86FF'], ['picnic', paintPicnic, '#2EC27E'], ['lane', paintLane, '#FF9F1C']],
-    preload: ['abc_intro', 'abc_menu', 'garden_intro', 'hunt_intro', 'feed_intro', 'hunt_prompt', 'feed_prompt', 'try_again'],
+    games: [['garden', paintGarden, '#FF5D73'], ['hunt', paintHunt, '#3A86FF'], ['picnic', paintPicnic, '#2EC27E'], ['lane', paintLane, '#FF9F1C'], ['trace', paintTrace, '#9B5DE5']],
+    preload: ['abc_intro', 'abc_menu', 'trace_intro', 'trace_big', 'trace_small', 'garden_intro', 'hunt_intro', 'feed_intro', 'hunt_prompt', 'feed_prompt', 'try_again'],
   },
   numbers: {
     song: 'numbers',
@@ -62,6 +64,13 @@ const PLAY: Record<PlayId, PlayDef> = {
     colour: '#FF9F1C',
     games: [['hello', paintHello, '#FF9F1C'], ['sounds', paintSounds, '#2EC27E'], ['hide', paintHide, '#9B5DE5']],
     preload: ['safari_intro', 'safari_menu', 'hello_intro', 'sounds_intro', 'sounds_prompt', 'hide_intro', 'hide_prompt', 'peek_found', 'animal_new', 'try_again'],
+  },
+  town: {
+    song: 'town',
+    menuLine: 'town_menu',
+    colour: '#2EC27E',
+    games: [['vet', paintVet, '#FF5D73'], ['teeth', paintTeeth, '#3A86FF'], ['bake', paintBake, '#FF9F1C'], ['bed', paintBed, '#9B5DE5']],
+    preload: ['town_intro', 'town_menu', 'vet_intro', 'vet_better', 'teeth_intro', 'teeth_rinse', 'bake_intro', 'bake_flour', 'bed_intro', 'bed_bath', 'try_again', 'num_1', 'num_2', 'num_3'],
   },
   lane: {
     song: 'lane',
@@ -87,6 +96,7 @@ export class ExplorersApp {
   private parent: ParentArea;
   private hub: HubScene | null = null;
   private worlds: Partial<Record<PlayId, WorldScene>> = {};
+  private trace: TraceGame | null = null;
   private screen: Screen = 'boot';
   private portraits: Partial<Record<HeroId, string>> = {};
   private sessionSeconds = 0;
@@ -435,7 +445,7 @@ export class ExplorersApp {
     if (this.hub) this.hub.enabled = on && this.screen === 'hub';
     for (const id of PLAY_IDS) {
       const w = this.worlds[id];
-      if (w) w.enabled = on && this.screen === id;
+      if (w) w.enabled = on && this.screen === id && !this.trace;
     }
   }
 
@@ -506,6 +516,7 @@ export class ExplorersApp {
     const buddy = this.store.data.buddy;
     if (id === 'numbers') return new NumberWorld(this.host, this.worldHost(), buddy);
     if (id === 'safari') return new SafariWorld(this.host, this.worldHost(), buddy);
+    if (id === 'town') return new TownWorld(this.host, this.worldHost(), buddy);
     if (id === 'lane') return new LaneWorld(this.host, this.worldHost(), buddy);
     return new AbcWorld(this.host, {
       ...this.worldHost(),
@@ -543,6 +554,7 @@ export class ExplorersApp {
   /** Letter Lane is a game of ABC Adventure that runs in its own scene. */
   private switchWorld(id: PlayId): void {
     this.voice.stop();
+    this.closeTrace();
     clear(this.layer);
     clear(this.hudEl);
     this.transition(true);
@@ -571,6 +583,7 @@ export class ExplorersApp {
 
   private backToGames(): void {
     this.voice.stop();
+    this.closeTrace();
     if (this.screen === 'lane') return this.switchWorld('abc');
     this.active?.setMode('menu');
     void this.say('choose_game');
@@ -589,7 +602,8 @@ export class ExplorersApp {
     const ear = h('button', { class: 'icon-btn big-round ear', 'aria-label': 'Say it again', 'data-testid': 'repeat' }, icon('sound'));
     ear.addEventListener('click', () => {
       this.sfx('button');
-      this.active?.repeatPrompt();
+      if (this.trace) this.trace.repeatPrompt();
+      else this.active?.repeatPrompt();
     });
     const left = h('div', { class: 'hud-left' }, home);
     if (mode !== 'menu') {
@@ -612,6 +626,7 @@ export class ExplorersApp {
         b.addEventListener('click', () => {
           this.sfx('whoosh');
           if (gid === 'lane') this.switchWorld('lane');
+          else if (gid === 'trace') this.openTrace();
           else void this.active?.startGame(gid);
         });
         return b;
@@ -622,6 +637,7 @@ export class ExplorersApp {
 
   private leaveWorld(): void {
     this.voice.stop();
+    this.closeTrace();
     this.transition(true);
     setTimeout(() => {
       for (const w of Object.values(this.worlds)) {
@@ -632,6 +648,43 @@ export class ExplorersApp {
       this.toHub(false);
       setTimeout(() => this.transition(false), 200);
     }, 380);
+  }
+
+  // ------------------------------------------------------------------ letter tracing
+
+  /** Letter Tracing runs as a canvas overlay on top of ABC Adventure. */
+  private openTrace(): void {
+    this.closeTrace();
+    const w = this.active;
+    if (w) w.enabled = false;
+    this.worldHud('trace');
+    const game = new TraceGame({
+      say: (k, g) => this.say(k, g),
+      sfx: (s) => this.sfx(s),
+      traced: () => this.store.data.traced,
+      letterTraced: (l) => {
+        const p = this.store.data;
+        if (!p.traced.includes(l)) p.traced.push(l);
+        this.letterFound(l);
+        this.checkBadges();
+        this.store.save();
+      },
+      finish: (stars) => {
+        this.closeTrace();
+        this.roundDone('trace', stars);
+      },
+    });
+    this.trace = game;
+    this.layer.append(game.el);
+    game.start();
+  }
+
+  private closeTrace(): void {
+    if (!this.trace) return;
+    this.trace.close();
+    this.trace = null;
+    const w = this.active;
+    if (w && !this.parent.open && !this.onBreak) w.enabled = true;
   }
 
   // ------------------------------------------------------------------ motion graphics
@@ -741,7 +794,8 @@ export class ExplorersApp {
     again.addEventListener('click', () => {
       this.sfx('button');
       wrap.remove();
-      void this.active?.startGame(game);
+      if (game === 'trace') this.openTrace();
+      else void this.active?.startGame(game);
     });
     const menu = h('button', { class: 'btn primary big', 'aria-label': 'Games', 'data-testid': 'more-games' }, icon('star'), icon('play'));
     menu.addEventListener('click', () => {
@@ -876,6 +930,7 @@ export class ExplorersApp {
         abc: this.worlds.abc?.debug() ?? null,
         abcMoving: this.worlds.abc?.cameraMoving ?? false,
         world: this.active?.debug() ?? null,
+        trace: this.trace?.debug() ?? null,
         worldMoving: this.active?.cameraMoving ?? false,
         progress: this.store.data,
         backend: this.store.backend,

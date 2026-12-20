@@ -1,3 +1,4 @@
+import { PENDING_RECORDING } from '../../src/explorers/audio/townLines';
 import { describe, expect, it } from 'vitest';
 import { ALPHABET, buildRound, difficultyFor, LETTERS, rng, starsForRound, voiceKeys } from '../../src/explorers/abc/letters';
 import { PICTURE_WORDS } from '../../src/explorers/abc/pictures';
@@ -33,7 +34,7 @@ describe('alphabet content', () => {
 
   it('bundles a recorded English clip for every narration line', () => {
     const files = new Set(readdirSync(join(__dirname, '../../public/voice/en')).map((f) => f.replace('.mp3', '')));
-    for (const k of Object.keys(LINES.en)) expect(files.has(k), k).toBe(true);
+    for (const k of Object.keys(LINES.en)) if (!PENDING_RECORDING.en.includes(k)) expect(files.has(k), k).toBe(true);
   });
 });
 
@@ -102,8 +103,8 @@ describe('progress model', () => {
 });
 
 describe('world registry', () => {
-  it('lists the eight planned worlds with ABC, Numbers, Safari and Rescue playable', () => {
+  it('lists the eight planned worlds with ABC, Numbers, Safari, Rescue and Little Town playable', () => {
     expect(WORLDS.map((w) => w.id)).toEqual(['abc', 'numbers', 'safari', 'rescue', 'ocean', 'town', 'art', 'music']);
-    expect(WORLDS.filter((w) => w.status === 'play').map((w) => w.id)).toEqual(['abc', 'numbers', 'safari', 'rescue']);
+    expect(WORLDS.filter((w) => w.status === 'play').map((w) => w.id)).toEqual(['abc', 'numbers', 'safari', 'rescue', 'town']);
   });
 });

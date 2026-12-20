@@ -1,5 +1,6 @@
 /**
- * End-to-end test for the new worlds (Number Kingdom, Animal Safari, Letter Lane)
+ * End-to-end test for the new worlds (Number Kingdom, Animal Safari, Letter Lane,
+ * Letter Tracing, Little Town)
  * in real Chromium: motion graphics, every mini-game played through, progress,
  * sticker shelf, then an OFFLINE restart in Bahasa Malaysia.
  * Usage: npm run build && npm run test:worlds
@@ -60,6 +61,11 @@ const tap = (id) => page.click(`[data-testid="${id}"]`, { force: true });
 const item = (s, id) => s.world?.items.find((i) => i.id === id);
 const done = async () => !!(await page.$('[data-testid=round-complete]'));
 
+async function goHome() {
+  if (await done()) await backToMenu();
+  await tap('home');
+}
+
 async function enterWorld(id) {
   await waitFor(async () => (await st()).screen === 'hub', 30000);
   await sleep(2500);
@@ -86,7 +92,7 @@ async function startGame(id, needTarget = true) {
 }
 
 async function backToMenu() {
-  await tap('more-games');
+  await tap((await done()) ? 'more-games' : 'games');
   return waitFor(async () => (await st()).world?.mode === 'menu' && (await page.$('[data-testid=game-dock]')), 30000);
 }
 
@@ -149,7 +155,7 @@ try {
   let dragged = false;
   const shapesDone = await playQuestions(async () => {
     let s0 = await st();
-    await waitFor(async () => !!item(await st(), 'piece'), 15000);
+    await waitFor(async () => { const x = await st(); return !!item(x, 'piece') && x.world.piece === 'idle' && !x.world.busy; }, 15000);
     s0 = await st();
     if (process.env.DEBUG) console.log('shapes q', JSON.stringify({ q: s0.world.q, t: s0.world.target, busy: s0.world.busy, piece: s0.world.piece, keys: s0.voice.lastKeys }));
     const right = item(s0, `hole_${s0.world.target}`);
@@ -174,7 +180,7 @@ try {
       return;
     }
     await page.mouse.click(right.x, right.y);
-  });
+  }, 10);
   s = await st();
   check('Shape Sort: tap and drag both sort shapes; a round completes', shapesDone, `rounds ${s.progress.games.shapes.rounds}`);
   check('A wrong hole gets a gentle "try again", never a penalty', mistake && s.progress.games.shapes.stars >= 1);
@@ -199,7 +205,7 @@ try {
   await shot('06-pop-done');
 
   // ---------------- Animal Safari
-  await tap('home');
+  await goHome();
   const sf = await enterWorld('safari');
   check('Animal Safari opens from the world map with its title card', sf.ok && sf.sawTitle);
   await shot('07-safari-menu');
@@ -247,9 +253,9 @@ try {
   await shot('10-hide-done');
 
   // ---------------- Letter Lane (from ABC Adventure)
-  await tap('home');
+  await goHome();
   const abc = await enterWorld('abc');
-  check('ABC Adventure now shows four game cards including Letter Lane', abc.ok && (await page.$$('[data-testid=game-dock] .game-card')).length === 4 && !!(await page.$('[data-testid=game-lane]')));
+  check('ABC Adventure shows five game cards including Letter Lane and Tracing', abc.ok && (await page.$$('[data-testid=game-dock] .game-card')).length === 5 && !!(await page.$('[data-testid=game-trace]')) && !!(await page.$('[data-testid=game-lane]')));
   await tap('game-lane');
   const laneOpen = await waitFor(async () => {
     const x = await st();
@@ -277,13 +283,128 @@ try {
   await tap('more-games');
   check('"More games" from Letter Lane returns to the ABC menu', await waitFor(async () => (await st()).screen === 'abc' && (await page.$('[data-testid=game-dock]')), 60000));
 
+  // ---------------- Letter Tracing
+  await tap('game-trace');
+  check('Letter Tracing opens over ABC Adventure', await waitFor(async () => ((await st()).trace?.path?.length ?? 0) > 0, 30000));
+  await sleep(800);
+  let t0 = (await st()).trace;
+  await page.mouse.click(40, 700);
+  await sleep(400);
+  check('Tapping away from the letter changes nothing (no penalty)', (await st()).trace.index === 0 && (await st()).trace.stroke === 0);
+  await shot('13-trace');
+  let strokesDone = 0;
+  const traceKeys = new Set();
+  const traceDone = await waitFor(async () => {
+    if (await done()) return true;
+    const s1 = await st();
+    s1.voice.lastKeys.forEach((k) => traceKeys.add(k));
+    const t = s1.trace;
+    if (!t || t.paused || t.done || !t.path.length) return false;
+    const p = t.path;
+    await page.mouse.move(p[0][0], p[0][1]);
+    await page.mouse.down();
+    for (let i = 1; i < p.length; i += 2) await page.mouse.move(p[i][0], p[i][1], { steps: 1 });
+    await page.mouse.move(p[p.length - 1][0], p[p.length - 1][1]);
+    await page.mouse.up();
+    strokesDone++;
+    if (strokesDone === 2) await shot('14-trace-mid');
+    return false;
+  }, 300000, 250);
+  s = await st();
+  check('Letter Tracing: three letters, capital and small, complete a round', traceDone && s.progress.traced.length >= 3, `traced ${s.progress.traced.join('')}, strokes ${strokesDone}, letters ${t0?.letters?.join('')}`);
+  check('Little-writer badge is awarded', s.progress.badges.includes('little-writer'));
+  check('Traced letters count as found in the sticker book', ['A', 'B', 'C'].every((l) => s.progress.lettersFound.includes(l)));
+  check('Tracing narration plays from recordings', [...traceKeys].some((k) => k.startsWith('trace_') || k.startsWith('phonic_')), [...traceKeys].join(','));
+  await shot('15-trace-done');
+  await backToMenu();
+
+  // ---------------- Little Town (role-play)
+  await goHome();
+  const town = await enterWorld('town');
+  check('Little Town opens from the world map with its title card', town.ok && town.sawTitle);
+  check('Little Town offers four role-play games', (await page.$$('[data-testid=game-dock] .game-card')).length === 4);
+  await shot('18-town');
+
+  /** Taps whatever the world asks for until the round is complete. */
+  async function playTargets(onState = async () => {}, limit = 240000) {
+    return waitFor(async () => {
+      if (await done()) return true;
+      const x = await st();
+      await onState(x);
+      const t = x.world?.target;
+      if (!t || x.worldMoving) return false;
+      const it = item(x, t) ?? (t === 'bug' ? x.world.items.find((i) => i.id.startsWith('bug')) : null);
+      if (!it) return false;
+      await page.mouse.click(it.x, it.y);
+      await sleep(450);
+      return false;
+    }, limit, 300);
+  }
+
+  check('Pet Doctor opens', await startGame('vet'));
+  s = await st();
+  const wrongTool = s.world.items.find((i) => ['thermometer', 'plaster', 'medicine'].includes(i.id) && i.id !== s.world.target);
+  await page.mouse.click(wrongTool.x, wrongTool.y);
+  check('Pet Doctor: a wrong tool gets a gentle "try again" and the patient waits', await waitFor(async () => (await st()).voice.lastKeys.includes('try_again'), 8000) && (await st()).world.q === 0);
+  await shot('19-vet');
+  check('Pet Doctor: three patients are made better', await playTargets(), `rounds ${(await st()).progress.games.vet.rounds}`);
+  await backToMenu();
+
+  check('Brush Teeth opens with sugar bugs', await startGame('teeth') && (await st()).world.items.filter((i) => i.id.startsWith('bug')).length >= 4);
+  s = await st();
+  const bug0 = s.world.items.find((i) => i.id.startsWith('bug'));
+  const bugsBefore = s.world.items.filter((i) => i.id.startsWith('bug')).length;
+  await page.mouse.move(bug0.x - 30, bug0.y);
+  await page.mouse.down();
+  for (let k = 0; k < 14; k++) await page.mouse.move(bug0.x + (k % 2 ? 30 : -30), bug0.y + (k % 3) * 4, { steps: 3 });
+  await page.mouse.up();
+  await sleep(800);
+  check('Brush Teeth: scrubbing with the toothbrush pops a bug', (await st()).world.items.filter((i) => i.id.startsWith('bug')).length < bugsBefore);
+  await shot('20-teeth');
+  check('Brush Teeth: all bugs gone, rinse, round complete', await playTargets(), `rounds ${(await st()).progress.games.teeth.rounds}`);
+  await backToMenu();
+
+  check('Bake a Cake opens', await startGame('bake'));
+  let sawCake = false;
+  let sawCount = false;
+  let shotCake = false;
+  const bakeDone = await playTargets(async (x) => {
+    if (x.world.items.some((i) => i.id === 'cake')) sawCake = true;
+    if (await page.$('[data-testid=big-num]')) sawCount = true;
+    if (sawCake && !shotCake) {
+      shotCake = true;
+      await shot('21-bake-cake');
+    }
+  });
+  s = await st();
+  check('Bake a Cake: flour, eggs, milk, stir, bake, count strawberries', bakeDone && sawCake && sawCount && s.voice.lastKeys.some((k) => k.startsWith('bake_') || k.startsWith('num_') || k === 'round_done'), `rounds ${s.progress.games.bake.rounds}`);
+  await backToMenu();
+
+  check('Bedtime opens', await startGame('bed'));
+  let maxNight = 0;
+  let shotNight = false;
+  const bedDone = await playTargets(async (x) => {
+    maxNight = Math.max(maxNight, x.world.night ?? 0);
+    if (maxNight > 0.6 && !shotNight) {
+      shotNight = true;
+      await shot('22-bed-night');
+    }
+  });
+  s = await st();
+  check('Bedtime: bath, pyjamas, teeth, story, lights off', bedDone && s.progress.games.bed.rounds >= 1);
+  check('Bedtime: lights dim and stars come out', maxNight > 0.5, `night ${maxNight}`);
+  check('Town badges are awarded (little doctor, little baker, town helper)', ['little-doctor', 'little-baker', 'town-helper'].every((b) => s.progress.badges.includes(b)), s.progress.badges.join(','));
+  await backToMenu();
+  await sleep(2500);
+  check('Daylight returns after leaving Bedtime', ((await st()).world.night ?? 0) < 0.2, `night ${(await st()).world.night}`);
+
   // ---------------- Sticker book animal shelf
   await tap('home');
   await waitFor(async () => (await st()).screen === 'hub', 30000);
   await tap('stickers');
   await page.waitForSelector('[data-testid=animal-shelf]', { timeout: 10000 });
   check('Sticker book shows the animals met', (await page.$$('[data-testid=animal-shelf] .sticker.found')).length >= 3);
-  await shot('13-stickers');
+  await shot('16-stickers');
   await tap('stickers-close');
   await page.evaluate(() => window.__LEW__.flush());
   const before = (await st()).progress;
@@ -305,7 +426,7 @@ try {
   await sleep(2500);
   s = await st();
   check('OFFLINE (BM): narration plays from cached Malay recordings', s.progress.settings.language === 'ms' && s.voice.clips > clips0 && s.voice.fallbacks === 0, `clips ${s.voice.clips}, fallbacks ${s.voice.fallbacks}`);
-  await shot('14-offline-bm-count');
+  await shot('17-offline-bm-count');
   await tap('home');
   const offSafari = await enterWorld('safari');
   check('OFFLINE: Animal Safari opens from cache', offSafari.ok);

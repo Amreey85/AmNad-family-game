@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-20T03:56:10.342Z",
+  "date": "2026-12-20T09:29:15.133Z",
   "passed": 55,
   "failed": 0,
   "results": [
@@ -216,7 +216,7 @@
     {
       "name": "Little Explorer: jump helper clears crates and canal holding only Right",
       "ok": true,
-      "detail": "x=64.3 respawns=0"
+      "detail": "x=64.2 respawns=0"
     },
     {
       "name": "Little Explorer: kitten rescued automatically on touch",
@@ -236,7 +236,7 @@
     {
       "name": "Bounce pad launches the hero high",
       "ok": true,
-      "detail": "peak y=5.7"
+      "detail": "peak y=5.2"
     },
     {
       "name": "Touch controls visible on a phone",
@@ -246,7 +246,7 @@
     {
       "name": "Multi-touch: hold Right and tap Jump together",
       "ok": true,
-      "detail": "x 0.0 -> 6.6, y=1.29"
+      "detail": "x 0.0 -> 5.6, y=1.20"
     },
     {
       "name": "No page scrolling during play",

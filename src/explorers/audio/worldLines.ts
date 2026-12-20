@@ -67,6 +67,11 @@ const EN: Record<string, string> = {
   lane_prompt: 'Catch the letter',
   lane_hint: 'Tap left or right to change lanes!',
   lane_miss: "Whoops! Let's catch the next one.",
+  trace_intro: "Let's write letters! Put your finger on the green dot and follow the arrow.",
+  trace_big: 'Trace the big letter.',
+  trace_small: 'Now the small letter.',
+  trace_help: 'Follow the shiny star with your finger.',
+  trace_done: 'Beautiful writing!',
   coming_soon: "This world is still being built. Let's play somewhere else!",
 };
 
@@ -96,6 +101,11 @@ const MS: Record<string, string> = {
   lane_prompt: 'Tangkap huruf',
   lane_hint: 'Sentuh kiri atau kanan untuk tukar lorong!',
   lane_miss: 'Alamak! Jom tangkap yang seterusnya.',
+  trace_intro: 'Jom tulis huruf! Letak jari pada titik hijau dan ikut anak panah.',
+  trace_big: 'Surih huruf besar.',
+  trace_small: 'Sekarang huruf kecil pula.',
+  trace_help: 'Ikut bintang berkilat dengan jari kamu.',
+  trace_done: 'Cantiknya tulisan kamu!',
   coming_soon: 'Dunia ini sedang dibina. Jom main di tempat lain!',
 };
 

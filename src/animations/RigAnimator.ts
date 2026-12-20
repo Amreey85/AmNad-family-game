@@ -249,7 +249,9 @@ export class RigAnimator {
     // Squash and stretch spring.
     this.squashV += (-this.squash * 220 - this.squashV * 16) * dt;
     this.squash += this.squashV * dt;
-    const s = Math.max(-0.35, Math.min(0.35, this.squash * 0.12));
+    // A soft breathing bounce while idle keeps characters feeling alive.
+    const breath = this.state === 'idle' && !this.shot ? Math.sin(this.t * 2.4) * 0.022 : 0;
+    const s = Math.max(-0.35, Math.min(0.35, this.squash * 0.12 + breath));
     const b = this.baseScale;
     r.visual.scaling.set(b * (1 - s * 0.5), b * (1 + s), b * (1 - s * 0.5));
 

@@ -4,8 +4,8 @@
 import type { HeroId, Language, QualityMode } from '../../core/types';
 import { ALPHABET } from '../abc/letters';
 
-export type GameId = 'garden' | 'hunt' | 'picnic' | 'lane' | 'count' | 'shapes' | 'pop' | 'hello' | 'sounds' | 'hide';
-export const GAME_IDS: GameId[] = ['garden', 'hunt', 'picnic', 'lane', 'count', 'shapes', 'pop', 'hello', 'sounds', 'hide'];
+export type GameId = 'garden' | 'hunt' | 'picnic' | 'lane' | 'trace' | 'count' | 'shapes' | 'pop' | 'hello' | 'sounds' | 'hide' | 'vet' | 'teeth' | 'bake' | 'bed';
+export const GAME_IDS: GameId[] = ['garden', 'hunt', 'picnic', 'lane', 'trace', 'count', 'shapes', 'pop', 'hello', 'sounds', 'hide', 'vet', 'teeth', 'bake', 'bed'];
 /** Animals a child can meet in Animal Safari (each is a collectible friend). */
 export const SAFARI_ANIMALS = ['lion', 'elephant', 'giraffe', 'zebra', 'monkey', 'hippo', 'parrot', 'frog'];
 
@@ -36,6 +36,8 @@ export interface ExplorerProgress {
   games: Record<GameId, GameRecord>;
   /** Safari animals the child has met (collectible friends). */
   animalsMet: string[];
+  /** Letters traced in both upper and lower case (Letter Tracing). */
+  traced: string[];
   stars: number;
   badges: string[];
   worldVisits: Record<string, number>;
@@ -53,6 +55,7 @@ export function defaultProgress(): ExplorerProgress {
     mastery: {},
     games: Object.fromEntries(GAME_IDS.map((g) => [g, { rounds: 0, stars: 0 }])) as Record<GameId, GameRecord>,
     animalsMet: [],
+    traced: [],
     stars: 0,
     badges: [],
     worldVisits: {},
@@ -85,6 +88,7 @@ export function sanitizeProgress(raw: unknown): ExplorerProgress {
     mastery,
     games,
     animalsMet: Array.isArray(r.animalsMet) ? [...new Set(r.animalsMet.filter((a) => SAFARI_ANIMALS.includes(a)))] : [],
+    traced: Array.isArray(r.traced) ? [...new Set(r.traced.filter((l) => ALPHABET.includes(l)))] : [],
     stars: num(r.stars, 0),
     badges: Array.isArray(r.badges) ? r.badges.filter((b): b is string => typeof b === 'string').slice(0, 100) : [],
     worldVisits:
@@ -118,10 +122,14 @@ export const BADGES: BadgeDef[] = [
   { id: 'picnic-helper', test: (p) => p.games.picnic.rounds >= 1 },
   { id: 'letter-star', test: (p) => p.games.hunt.rounds + p.games.picnic.rounds >= 5 },
   { id: 'lane-runner', test: (p) => p.games.lane.rounds >= 1 },
+  { id: 'little-writer', test: (p) => p.traced.length >= 3 },
   { id: 'counting-star', test: (p) => p.games.count.rounds + p.games.pop.rounds >= 2 },
   { id: 'shape-sorter', test: (p) => p.games.shapes.rounds >= 1 },
   { id: 'animal-friend', test: (p) => p.animalsMet.length >= 8 },
   { id: 'safari-explorer', test: (p) => p.games.sounds.rounds + p.games.hide.rounds >= 2 },
+  { id: 'little-doctor', test: (p) => p.games.vet.rounds >= 1 },
+  { id: 'little-baker', test: (p) => p.games.bake.rounds >= 1 },
+  { id: 'town-helper', test: (p) => (['vet', 'teeth', 'bake', 'bed'] as const).every((g) => p.games[g].rounds >= 1) },
 ];
 
 /** Returns ids of badges newly earned (and records them). */

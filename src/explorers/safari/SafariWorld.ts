@@ -274,10 +274,11 @@ export class SafariWorld extends BaseWorld {
     });
     this.ctx.sfx('whoosh');
     if (!(await this.wait(800, token))) return;
-    await this.ctx.say('sounds_prompt');
-    if (token !== this.roundToken) return;
-    await this.ctx.effect(animalSoundUrl(target));
+    // Children may answer while the prompt is still playing.
     this.busy = false;
+    await this.ctx.say('sounds_prompt');
+    if (token !== this.roundToken || this.target !== target) return;
+    await this.ctx.effect(animalSoundUrl(target));
   }
 
   private async tapChoice(c: Animal): Promise<void> {
@@ -459,8 +460,10 @@ export class SafariWorld extends BaseWorld {
 
   protected onTap(x: number, y: number): void {
     if (this.cam) return;
-    const hit = this.pick(x, y);
-    const meta = (hit?.pickedMesh as Mesh | undefined)?.metadata;
+    // Meadow animals win over Tumbo and the buddy standing near them, and
+    // when animals overlap the one whose body is nearest the finger wins.
+    const animalMeta = this.mode === 'hello' ? this.nearestAnimal(x, y) : null;
+    const meta = animalMeta ?? ((this.pick(x, y)?.pickedMesh as Mesh | undefined)?.metadata);
     if (!meta) return;
     if (meta.station && this.mode === 'menu') {
       this.ctx.sfx('whoosh');
@@ -481,6 +484,23 @@ export class SafariWorld extends BaseWorld {
       this.buddy.anim.play(Math.random() > 0.5 ? 'wave' : 'celebrate', 1.3);
       this.ctx.sfx('boing');
     }
+  }
+
+  private nearestAnimal(x: number, y: number): { animal: AnimalId } | null {
+    const hits = this.scene.multiPick(x, y, (mm) => mm.isPickable && mm.isEnabled() && !!mm.metadata?.animal) ?? [];
+    let best: { animal: AnimalId } | null = null;
+    let bestD = Infinity;
+    for (const h of hits) {
+      const m = h.pickedMesh;
+      if (!m) continue;
+      const c = projectToScreen(this.scene, m.getAbsolutePosition());
+      const d = Math.hypot(c.x - x, c.y - y);
+      if (d < bestD) {
+        bestD = d;
+        best = m.metadata as { animal: AnimalId };
+      }
+    }
+    return best;
   }
 
   // ------------------------------------------------------------- frame
