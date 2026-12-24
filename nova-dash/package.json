@@ -1,0 +1,25 @@
+{
+  "name": "nova-dash",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.ts",
+    "build:single": "vite build --mode single"
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito-sans": "^5.3.1",
+    "@fontsource-variable/unbounded": "^5.2.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

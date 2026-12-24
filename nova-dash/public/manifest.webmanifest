@@ -1,0 +1,5 @@
+{
+  "name": "Nova Dash", "short_name": "Nova Dash", "start_url": "./", "scope": "./", "display": "fullscreen", "orientation": "any",
+  "background_color": "#10163a", "theme_color": "#2f9bff",
+  "icons": [{ "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }, { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}
